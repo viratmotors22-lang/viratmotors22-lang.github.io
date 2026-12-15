@@ -1036,6 +1036,15 @@ function toggleBill(id){const j=jobs.find(x=>x.id===id);if(!j)return;const g=lan
   if(cur.id===id){if(on){cur.billed=j.billed;cur.billBy=j.billBy}else{delete cur.billed;delete cur.billBy}billKey=''}renderList();toast(on?(g?'✅ બિલ બન્યું – ટિક થઈ ગઈ':'✅ Marked as billed'):(g?'⬜ બિલ બાકી કર્યું':'⬜ Marked as bill pending'))};
  if(j.billed)dlg((g?'આ ગાડીનું બિલ બાકી બતાવવું? ':'Mark this car as bill pending? ')+fmtPlate(j.plate),[[g?'⬜ હા, બિલ બાકી':'⬜ Yes, pending','nav',()=>apply(false)]]);else apply(true)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bill]');if(!b)return;e.preventDefault();e.stopPropagation();toggleBill(b.dataset.bill)},true);
+
+/* ---------- auto update: when a newer file is on GitHub, show a banner; one tap loads it fresh ---------- */
+const __JCBUILD='202612151640';
+(function(){if(!/github\.io$/i.test(location.hostname))return;const RX=new RegExp('__JC'+'BUILD=\'([0-9]{8,})\'');let shown=false;
+ async function chk(){if(shown)return;try{const rs=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!rs.ok)return;const m=(await rs.text()).match(RX);if(m&&m[1]>__JCBUILD)show(m[1])}catch(e){}}
+ function show(v){shown=true;const b=document.createElement('button');b.type='button';b.className='updbn';b.textContent=lang==='gu'?'🔄 એપનું નવું અપડેટ આવ્યું – અહીં દબાવો':'🔄 New app update – tap here';
+  b.onclick=()=>{try{draftSave()}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(b)}
+ setTimeout(chk,4000);setInterval(chk,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
+ if(/[?&]v=/.test(location.search))try{history.replaceState(history.state,'',location.pathname)}catch(e){}})();
 function bDelSync(){const b=document.getElementById('bDel');if(b)b.classList.toggle('hide',!(drWorth()||(cur.id&&canDel())))}setInterval(bDelSync,500);
 $('#bDel').onclick=()=>{if(cur.id){if(!canDel())return;dlg(lang==='gu'?'આ સેવ કરેલું જોબ કાર્ડ કાયમ માટે ડિલીટ કરવું?':'Delete this saved job card for ever?',[[lang==='gu'?'🗑 હા, ડિલીટ કરો':'🗑 Yes, delete','nav',()=>{dbDel(cur.id);jobs=jobs.filter(j=>j.id!==cur.id);ls.set('vmjc_jobs',jobs);cur=blank();full=null;fillForm();bDelSync();toast(lang==='gu'?'ડિલીટ થયું':'Deleted')}]]);return}if(!drWorth())return;dlg(lang==='gu'?'આ ગાડીની એન્ટ્રી ભૂંસી નાખવી? ફોટો, નંબર અને સર્વિસ બધું નીકળી જશે.':'Delete this car entry? Photo, number and services will all be removed.',[[lang==='gu'?'🗑 હા, ભૂંસી નાખો':'🗑 Yes, delete','nav',()=>{const id=cur.draftId;if(id){dbDel(id);drafts=drafts.filter(d=>d.id!==id)}drLast='';cur=blank();full=null;sq='';$('#svcQ').value='';fillForm();bDelSync();try{renderList()}catch(e){}scrollTo(0,0);toast(lang==='gu'?'એન્ટ્રી ભૂંસી નાખી':'Entry deleted')}]])};
 $('#bNew').onclick=()=>{if(isIntake()&&drWorth()){toast(lang==='gu'?'પહેલા સેવ દબાવો (અથવા 🗑 થી ભૂંસો), પછી નવી ગાડી':'First tap Save (or delete with 🗑), then the next car');return}if(drWorth()){draftSave()}drLast='';cur=blank();full=null;sq='';$('#svcQ').value='';fillForm();scrollTo(0,0);toast(t('unsaved'))};
@@ -1424,6 +1433,7 @@ body.billmode #v-new>*:not(#billV):not(#modeBn):not(style){display:none!importan
 .jc{position:relative}
 .jc .srno{position:absolute;left:-6px;top:-6px;min-width:26px;height:26px;padding:0 6px;border-radius:999px;background:var(--navy);color:#fff;font:800 14px/26px system-ui,sans-serif;text-align:center;z-index:2;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 #jlist{padding-left:6px;padding-top:6px}
+.updbn{position:fixed;left:10px;right:10px;top:10px;z-index:300;padding:14px;border:0;border-radius:14px;background:#14783a;color:#fff;font-weight:800;font-size:17px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .mlev{height:10px;max-width:220px;margin:6px auto 2px;border-radius:6px;background:#e6e8f0;overflow:hidden}.mlev i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1e9e4a,#f5a623,#d93025);transition:width .1s}.mlang .aichip{border-color:#f5a623}.mlang .aichip.on{background:#f5a623!important;color:#111!important;border-color:#f5a623!important}
 </style>
 </body>
