@@ -592,7 +592,7 @@ function applyView(){if(cur.id!==lastId){lastId=cur.id;editing=false}const vm=!!
  const ne=!String(cur.notes||'').trim();$('#notes').classList.toggle('emp',ne);const nl=$('label[for="notes"]');if(nl)nl.classList.toggle('emp',ne);
  $('#shot').classList.toggle('emp',!cur.photo);
  const dm=view==='new'&&!cur.id&&!!cur.dOpen;$('#bDraft').classList.toggle('hide',!dm);$('#bNew').classList.toggle('hide',dm);{const dt=lang==='gu'?'💾 ડ્રાફ્ટમાં સેવ':'💾 Save in Draft';if($('#bDraft').textContent!==dt)$('#bDraft').textContent=dt}
- const want=(view==='new'&&isIntake())?(lang==='gu'?'💾 સેવ':'💾 Save'):dm?(lang==='gu'?'✅ કામ પૂરું – સેવ':'✅ Work done – Save'):vm?'✏️ '+t('edit'):(lang==='gu'?t('bSave'):'Save');if($('#bSave').textContent!==want)$('#bSave').textContent=want;$('#bSave').classList.toggle('hide',vm&&!canEditSaved())}
+ const want=(view==='new'&&isIntake())?(lang==='gu'?'💾 સેવ':'💾 Save'):dm?(lang==='gu'?'✅ કામ પૂરું – સેવ':'✅ Work done – Save'):vm?'✏️ '+t('edit'):(lang==='gu'?t('bSave'):'Save');if($('#bSave').textContent!==want)$('#bSave').textContent=want;$('#bSave').classList.toggle('hide',(vm&&!canEditSaved())||(dm&&!canDel()));document.body.classList.toggle('drnoown',dm&&!canDel())}
 setInterval(applyView,300);
 $('#reBtn').onclick=()=>sel&&readPlate(sel);
 
@@ -951,7 +951,7 @@ function draftCheck(p){if(cur.id)return;const P=normP(p);if(P.length<6||P.includ
 $('#plateIn').addEventListener('input',e=>{clearTimeout(draftCheck.h);draftCheck.h=setTimeout(()=>draftCheck(e.target.value),900)});
 
 /* ---------- save / list ---------- */
-function save(quiet){learnModel();if(!mobOk())return false;if(!kmOk())return false;if(!cur.plate){toast(t('needPlate'));$('#plateIn').focus();return false}
+function save(quiet){if(!cur.id&&!canDel()&&!window.__jcFullNew){toast(lang==='gu'?'ડ્રાફ્ટમાંથી સેવ કરેલામાં ફક્ત માલિક મોકલી શકે':'Only the owner can move a draft to Saved');return false}learnModel();if(!mobOk())return false;if(!kmOk())return false;if(!cur.plate){toast(t('needPlate'));$('#plateIn').focus();return false}
  if(String(cur.plate).includes('?')){toast(lang==='gu'?'ગાડી નંબરમાં ? ની જગ્યાએ સાચો અક્ષર લખો':'Fill the ? places in the car number');const pi=$('#plateIn');pi.classList.add('need');pi.focus();plSel(pi);return false}
  if(cur.draftId){const did=cur.draftId;delete cur.draftId;dbDel(did);drafts=drafts.filter(d=>d.id!==did);drLast=''}
  {const m=ME||window.__jcMe||'',sn=myShort();if(!cur.id){cur.cb=m;cur.cbn=sn}else if(m){cur.eb=m;cur.ebn=sn;cur.et=Date.now()}}
@@ -959,7 +959,7 @@ function save(quiet){learnModel();if(!mobOk())return false;if(!kmOk())return fal
  const i=jobs.findIndex(j=>j.id===cur.id);const copy=JSON.parse(JSON.stringify(cur));if(i>=0)jobs[i]=copy;else jobs.unshift(copy);dbPut(copy);
  if(!ls.set('vmjc_jobs',jobs)){jobs.forEach((j,k)=>{if(k>40)j.photo=null});ls.set('vmjc_jobs',jobs)}
  $('#jcNo').textContent='JC-'+String(cur.no).padStart(4,'0')+' · '+fmtD(cur.date)+whoLine(cur);if(!quiet)toast(t('saved'));return true}
-$('#bSave').onclick=()=>{if(isIntake()){intakeDone();return}if(cur.id&&!editing&&!canEditSaved()){toast(lang==='gu'?'સેવ કરેલું જોબ કાર્ડ ફક્ત માલિક અને મેનેજર બદલી શકે':'Only the owner and manager can edit a saved job card');return}if(cur.id&&!editing){editing=true;applyView();return}if(!cur.plate){toast(t('needPlate'));$('#plateIn').focus();return}if(!mobOk()||!kmOk())return;try{normItems();renderItems()}catch(e){}reviewOpen()};
+$('#bSave').onclick=()=>{if(isIntake()){intakeDone();return}if(!cur.id&&cur.dOpen&&!canDel()){toast(lang==='gu'?'ડ્રાફ્ટમાંથી સેવ કરેલામાં ફક્ત માલિક મોકલી શકે':'Only the owner can move a draft to Saved');return}if(cur.id&&!editing&&!canEditSaved()){toast(lang==='gu'?'સેવ કરેલું જોબ કાર્ડ ફક્ત માલિક અને મેનેજર બદલી શકે':'Only the owner and manager can edit a saved job card');return}if(cur.id&&!editing){editing=true;applyView();return}if(!cur.plate){toast(t('needPlate'));$('#plateIn').focus();return}if(!mobOk()||!kmOk())return;try{normItems();renderItems()}catch(e){}reviewOpen()};
 $('#bDraft').onclick=()=>{if(!cur.dOpen||cur.id)return;if(!mobOk())return;try{normItems()}catch(e){}try{draftSave(true)}catch(e){}toast(lang==='gu'?'💾 ડ્રાફ્ટમાં સેવ થયું – કામ પૂરું થાય ત્યારે ✅ દબાવો':'💾 Saved in Draft – press ✅ when the work is done');show('draft')};
 function doSave(){if(save()){editing=false;cur=blank();full=null;sq='';$('#svcQ').value='';fillForm();show('list')}}
 
@@ -968,7 +968,7 @@ const isIntake=()=>!window.__jcFullNew&&!cur.id&&!cur.dOpen; // __jcFullNew: onl
 function intakeSync(){const on=view==='new'&&isIntake();document.body.classList.toggle('intake',on);
  try{const g=lang==='gu';let bn=document.getElementById('modeBn');if(!bn){bn=document.createElement('div');bn.id='modeBn';bn.className='modebn hide';const v=$('#v-new');v.insertBefore(bn,v.firstChild)}
   const m=view==='new'&&!on?(cur.id?'saved':'draft'):'';bn.classList.toggle('hide',!m);bn.className='modebn'+(m?' '+m:' hide');
-  if(m){const tx=(m==='draft'?(g?'📝 ડ્રાફ્ટ ખુલ્લો છે – વચ્ચે 💾 ડ્રાફ્ટમાં સેવ, કામ પૂરું થાય ત્યારે ✅':'📝 Draft is open – 💾 Save in Draft anytime, ✅ when work is done'):(g?'✔ સેવ કરેલું જોબ કાર્ડ':'✔ Saved job card'))+(cur.plate?' · '+fmtPlate(cur.plate):'');if(bn.textContent!==tx)bn.textContent=tx}
+  if(m){const tx=(m==='draft'?(canDel()?(g?'📝 ડ્રાફ્ટ ખુલ્લો છે – વચ્ચે 💾 ડ્રાફ્ટમાં સેવ, કામ પૂરું થાય ત્યારે ✅':'📝 Draft is open – 💾 Save in Draft anytime, ✅ when work is done'):(g?'📝 ડ્રાફ્ટ ખુલ્લો છે – કામ કરીને 💾 ડ્રાફ્ટમાં સેવ કરો. ફાઇનલ સેવ માલિક કરશે':'📝 Draft is open – 💾 Save in Draft. The owner does the final save')):(g?'✔ સેવ કરેલું જોબ કાર્ડ':'✔ Saved job card'))+(cur.plate?' · '+fmtPlate(cur.plate):'');if(bn.textContent!==tx)bn.textContent=tx}
   if(view==='new')$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===(m==='draft'?'draft':m==='saved'?'list':'new')))}catch(e){}try{applyView()}catch(e){}}
 setInterval(intakeSync,400);
 if(/netlify\.app$/i.test(location.hostname))document.documentElement.classList.add('onnf');
@@ -1344,6 +1344,7 @@ body .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .bar{box-shadow:0 -4px 16px rgba(20,22,70,.10)}
 .bar #bSave{flex:2;font-size:17px;font-weight:800;border-radius:14px}
 .bar #bNew{border-radius:14px}
+.drnoown .bar #bDraft{flex:3;font-size:17px;background:var(--navy);color:#fff}
 .bar #bDraft{flex:1.3;border-radius:14px;font-weight:800;font-size:15px;border:2px solid var(--navy);color:var(--navy);padding:0 6px}
 .bar #bDel{border-radius:14px;min-width:52px}
 .ln.ntline{background:var(--bgc);border:1.5px solid var(--acc);border-left:8px solid var(--acc)}
