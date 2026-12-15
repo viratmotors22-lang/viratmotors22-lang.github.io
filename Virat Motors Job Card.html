@@ -954,8 +954,7 @@ $('#plateIn').addEventListener('input',e=>{clearTimeout(draftCheck.h);draftCheck
 /* ---------- save / list ---------- */
 function editToDraft(){const oid=cur.id;if(!oid)return false;if(!mobOk())return false;try{normItems()}catch(e){}const g=lang==='gu';
  cur.origId=oid;cur.id=null;cur.dOpen=true;editing=false;delete cur.draftId;drLast='';draftSave(true);
- jobs=jobs.filter(j=>j.id!==oid);ls.set('vmjc_jobs',jobs);try{dbDel(oid)}catch(e){}
- drLast='';cur=blank();full=null;try{fillForm()}catch(e){}toast(g?'📝 ફેરફાર ડ્રાફ્ટમાં ગયો – માલિક સેવ કરશે ત્યારે સેવ કરેલામાં જશે':'📝 Change went to Draft – it goes to Saved when the owner saves');show('draft');return false}
+ drLast='';cur=blank();full=null;try{fillForm()}catch(e){}toast(g?'📝 ફેરફાર ડ્રાફ્ટમાં ગયો – માલિક સેવ કરશે ત્યારે સેવ કરેલું બદલાશે':'📝 Change went to Draft – the saved card changes when the owner saves');show('draft');return false}
 function save(quiet){if(cur.id&&editing&&!canDel()&&!window.__jcFullNew)return editToDraft();if(!cur.id&&!canDel()&&!window.__jcFullNew){toast(lang==='gu'?'ડ્રાફ્ટમાંથી સેવ કરેલામાં ફક્ત માલિક મોકલી શકે':'Only the owner can move a draft to Saved');return false}learnModel();if(!mobOk())return false;if(!kmOk())return false;if(!cur.plate){toast(t('needPlate'));$('#plateIn').focus();return false}
  if(String(cur.plate).includes('?')){toast(lang==='gu'?'ગાડી નંબરમાં ? ની જગ્યાએ સાચો અક્ષર લખો':'Fill the ? places in the car number');const pi=$('#plateIn');pi.classList.add('need');pi.focus();plSel(pi);return false}
  if(cur.draftId){const did=cur.draftId;delete cur.draftId;dbDel(did);drafts=drafts.filter(d=>d.id!==did);drLast=''}
@@ -1043,7 +1042,7 @@ function toggleBill(id){const j=jobs.find(x=>x.id===id);if(!j)return;const g=lan
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bill]');if(!b)return;e.preventDefault();e.stopPropagation();toggleBill(b.dataset.bill)},true);
 
 /* ---------- auto update: when a newer file is on GitHub, show a banner; one tap loads it fresh ---------- */
-const __JCBUILD='202612151805';
+const __JCBUILD='202612151815';
 (function(){if(!/github\.io$/i.test(location.hostname))return;const RX=new RegExp('__JC'+'BUILD=\'([0-9]{8,})\'');let shown=false;
  async function chk(){if(shown)return;try{const rs=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!rs.ok)return;const m=(await rs.text()).match(RX);if(m&&m[1]>__JCBUILD)show(m[1])}catch(e){}}
  function show(v){shown=true;const b=document.createElement('button');b.type='button';b.className='updbn';b.textContent=lang==='gu'?'🔄 એપનું નવું અપડેટ આવ્યું – અહીં દબાવો':'🔄 New app update – tap here';
