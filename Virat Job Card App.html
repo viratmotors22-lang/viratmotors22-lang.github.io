@@ -508,7 +508,7 @@ function renderLines(){const X=cur.items.map((it,i)=>[it,i]).filter(([it])=>!kno
 </div>${isNT(it.n)?dotBoxes(it,i):''}</div>`).join('');renderTotal()}
 function renderTotal(){$('#total').textContent=cur.items.reduce((a,i)=>a+i.q,0)}
 $('#lines').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.dcam!=null){dotCam(+b.dataset.dcam,+b.dataset.k);return}const i=+b.dataset.i,it=cur.items[i];if(it&&ME)it.by=ME;
- if(b.dataset.a==='p')it.q++;else if(b.dataset.a==='m'){it.q--;if(it.q<1)cur.items.splice(i,1);else if(Array.isArray(it.dot))it.dot.length=Math.min(it.dot.length,it.q)}else if(b.dataset.a==='rm')cur.items.splice(i,1);renderItems()};
+ if(b.dataset.a==='p')it.q++;else if(b.dataset.a==='m'){it.q--;if(it.q<1)cur.items.splice(i,1);else if(Array.isArray(it.dot))it.dot.length=Math.min(it.dot.length,it.q)}else if(b.dataset.a==='rm'){dlg((lang==='gu'?'આ સર્વિસ કાઢી નાખવી? ':'Remove this service? ')+(it?it.n:''),[[t('yes'),'nav',()=>{const k=cur.items.indexOf(it);if(k>=0)cur.items.splice(k,1);renderItems()}]]);return}renderItems()};
 $('#cusAdd').onclick=()=>{const n=$('#cusN').value.trim();if(!n)return;addItem(n,0);$('#cusN').value=''};
 
 
@@ -1043,15 +1043,17 @@ function toggleBill(id){const j=jobs.find(x=>x.id===id);if(!j)return;const g=lan
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bill]');if(!b)return;e.preventDefault();e.stopPropagation();toggleBill(b.dataset.bill)},true);
 
 /* ---------- auto update: when a newer file is on GitHub, show a banner; one tap loads it fresh ---------- */
-const __JCBUILD='202612151845';
+const __JCBUILD='202612151905';
 const GH={o:'viratmotors22-lang',r:'viratmotors22-lang.github.io',self:'Virat Motors Job Card.html',k:'vmjc_latest'};
 async function ghLatest(force){let c=null;try{c=JSON.parse(localStorage.getItem(GH.k)||'null')}catch(e){}
  if(c&&c.n&&!force&&Date.now()-c.t<15*60e3)return c.n;
  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),8000);const api='https://api.github.com/repos/'+GH.o+'/'+GH.r;
  const ok=f=>/\.html$/i.test(f)&&f!==GH.self&&f.indexOf('/')<0;
- try{const L=await (await fetch(api+'/commits?per_page=6',{signal:ctl.signal,cache:'no-store'})).json();
+ try{const hd={};if(c&&c.e&&c.n)hd['If-None-Match']=c.e;const rs=await fetch(api+'/commits?per_page=6',{signal:ctl.signal,cache:'no-store',headers:hd});
+  if(rs.status===304&&c&&c.n){c.t=Date.now();try{localStorage.setItem(GH.k,JSON.stringify(c))}catch(e){}clearTimeout(to);return c.n}
+  const et=rs.headers.get('etag')||'';const L=await rs.json();
   if(Array.isArray(L))for(const x of L.slice(0,4)){const d=await (await fetch(x.url,{signal:ctl.signal})).json();const f=(d.files||[]).find(f=>ok(f.filename)&&f.status!=='removed');
-   if(f){const h=await fetch('/'+encodeURIComponent(f.filename),{method:'HEAD',cache:'no-store',signal:ctl.signal}).catch(()=>null);if(h&&h.ok){c={n:f.filename,t:Date.now()};try{localStorage.setItem(GH.k,JSON.stringify(c))}catch(e){}clearTimeout(to);return c.n}}}
+   if(f){const h=await fetch('/'+encodeURIComponent(f.filename),{method:'HEAD',cache:'no-store',signal:ctl.signal}).catch(()=>null);if(h&&h.ok){c={n:f.filename,t:Date.now(),e:et};try{localStorage.setItem(GH.k,JSON.stringify(c))}catch(e){}clearTimeout(to);return c.n}}}
   const T=await (await fetch(api+'/contents/',{signal:ctl.signal,cache:'no-store'})).json();
   if(Array.isArray(T)){const num=n=>{const m=n.match(/\((\d+)\)\.html$/i);return m?+m[1]:0};const C=T.map(x=>x.name).filter(ok).sort((a,b)=>num(b)-num(a));if(C.length){c={n:C[0],t:Date.now()};try{localStorage.setItem(GH.k,JSON.stringify(c))}catch(e){}clearTimeout(to);return c.n}}
  }catch(e){}clearTimeout(to);return c&&c.n?c.n:null}
@@ -1059,11 +1061,11 @@ const ghUrl=n=>'/'+encodeURIComponent(n);
 (function(){if(!/github\.io$/i.test(location.hostname))return;const RX=new RegExp('__JC'+'BUILD=\'([0-9]{8,})\'');let shown=false,lastApi=0,goTo=location.pathname;
  async function bOf(path){try{const rs=await fetch(path+'?nc='+Date.now(),{cache:'no-store'});if(!rs.ok)return '';const m=(await rs.text()).match(RX);return m?m[1]:''}catch(e){return ''}}
  async function chk(){if(shown)return;let best=__JCBUILD,bp='';const b0=await bOf(location.pathname);if(b0>best){best=b0;bp=location.pathname}
-  if(Date.now()-lastApi>15*60e3){lastApi=Date.now();const n=await ghLatest(false);if(n){const p=ghUrl(n);if(decodeURIComponent(p)!==decodeURIComponent(location.pathname)){const b1=await bOf(p);if(b1>best){best=b1;bp=p}}}}
-  if(bp){goTo=bp;show(best)}}
+  if(Date.now()-lastApi>60e3){lastApi=Date.now();const n=await ghLatest(true);if(n){const p=ghUrl(n);if(decodeURIComponent(p)!==decodeURIComponent(location.pathname)){const b1=await bOf(p);if(b1>best){best=b1;bp=p}}}}
+  if(bp){goTo=bp;const safe=(()=>{const d=document.getElementById('dlg');return !d||d.classList.contains('hide')})()&&!editing&&(view!=='new'||(isIntake()&&!drWorth()));if(safe){try{draftSave()}catch(e){}location.replace(goTo+'?v='+best);return}show(best)}}
  function show(v){shown=true;const b=document.createElement('button');b.type='button';b.className='updbn';b.textContent=lang==='gu'?'🔄 એપનું નવું અપડેટ આવ્યું – અહીં દબાવો':'🔄 New app update – tap here';
   b.onclick=()=>{try{draftSave()}catch(e){}location.replace(goTo+'?v='+v)};document.body.appendChild(b)}
- setTimeout(chk,4000);setInterval(chk,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
+ setTimeout(chk,1500);setInterval(chk,2*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
  if(/[?&]v=/.test(location.search))try{history.replaceState(history.state,'',location.pathname)}catch(e){}})();
 
 /* ---------- version tag: shows which file is running; turns green + message when a new upload is running for the first time ---------- */
@@ -1149,10 +1151,10 @@ $('#svlist').oninput=e=>{const d=e.target.dataset,i=+d.i,s=svcs[i];if(!s||!d.k)r
 $('#svlist').addEventListener('change',e=>{const d=e.target.dataset,s=svcs[+d.i];if(!s)return;
  if(d.a==='one'){s.one=e.target.checked;svSave();return}
  if(d.k==='n'||d.k==='on'){const v=e.target.value.trim();e.target.value=v;if(d.k==='n'){const j=svcs.findIndex((x,k)=>k!==+d.i&&svKey(x.n)===svKey(v));if(j>=0&&svKey(v)){toast((lang==='gu'?'⚠️ આ નામની સર્વિસ પહેલેથી છે: ':'⚠️ Already in the list: ')+svcs[j].n);e.target.focus();return}}if(d.k==='on'&&svKey(v)&&(s.o||[]).some((o,k)=>k!==+d.j&&svKey(o)===svKey(v))){toast((lang==='gu'?'⚠️ આ પેટા સર્વિસ પહેલેથી છે: ':'⚠️ This sub-service is already there: ')+v);e.target.value='';s.o=(s.o||[]).slice();s.o[+d.j]='';svSave();e.target.focus();return}if(d.k==='n')s.n=v;else{s.o=(s.o||[]).slice();s.o[+d.j]=v}svSave()}});
-$('#svlist').onclick=e=>{const mv=e.target.closest('[data-mv]');if(mv){e.stopPropagation();const i=+mv.dataset.i,j=i+(+mv.dataset.mv);if(j<0||j>=svcs.length)return;svCols();const t0=svcs[i];svcs[i]=svcs[j];svcs[j]=t0;if(svOpen===i)svOpen=j;else if(svOpen===j)svOpen=i;svSave();renderSvcs();return}const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='openS'){svOpen=+b.dataset.i;renderSvcs();const w=$('#svlist .svw.open');if(w)w.scrollIntoView({block:'start',behavior:'smooth'});return}if(b.dataset.a==='closeS'){if(!svNameOk(+b.dataset.i))return;svOpen=-1;renderSvcs();return}if(b.dataset.a==='unlearn'){delete VL[b.dataset.k];vlSave();renderSvcs();return}const i=+b.dataset.i,s=svcs[i];if(!s)return;
+$('#svlist').onclick=e=>{const mv=e.target.closest('[data-mv]');if(mv){e.stopPropagation();const i=+mv.dataset.i,j=i+(+mv.dataset.mv);if(j<0||j>=svcs.length)return;svCols();const t0=svcs[i];svcs[i]=svcs[j];svcs[j]=t0;if(svOpen===i)svOpen=j;else if(svOpen===j)svOpen=i;svSave();renderSvcs();return}const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='openS'){svOpen=+b.dataset.i;renderSvcs();const w=$('#svlist .svw.open');if(w)w.scrollIntoView({block:'start',behavior:'smooth'});return}if(b.dataset.a==='closeS'){if(!svNameOk(+b.dataset.i))return;svOpen=-1;renderSvcs();return}if(b.dataset.a==='unlearn'){const k=b.dataset.k;dlg((lang==='gu'?'આ શીખેલો શબ્દ કાઢી નાખવો? ':'Remove this learned word? ')+k,[[t('yes'),'nav',()=>{delete VL[k];vlSave();renderSvcs()}]]);return}const i=+b.dataset.i,s=svcs[i];if(!s)return;
  if(b.dataset.a==='teach'){tMicOpen(i,-1);return}if(b.dataset.a==='teachO'){tMicOpen(i,+b.dataset.j);return}
  if(b.dataset.a==='delS'){dlg((lang==='gu'?'આ સર્વિસ કાઢી નાખવી? ':'Delete this service? ')+(s.n||''),[[t('yes'),'nav',()=>{svcs.splice(i,1);svOpen=-1;svSave();renderSvcs()}]]);return}
- if(b.dataset.a==='delO'){const j=+b.dataset.j;s.o=(s.o||[]).slice();s.oc=(s.oc||[]).slice();s.o.splice(j,1);if(s.oc.length>j)s.oc.splice(j,1);if(!s.o.length){delete s.o;delete s.oc;delete s.one}else if(s.o.length<2)delete s.one;svSave();renderSvcs();return}
+ if(b.dataset.a==='delO'){const j=+b.dataset.j;dlg((lang==='gu'?'આ પેટા સર્વિસ કાઢી નાખવી? ':'Delete this sub-service? ')+(s.n+' '+((s.o||[])[j]||'')),[[t('yes'),'nav',()=>{s.o=(s.o||[]).slice();s.oc=(s.oc||[]).slice();s.o.splice(j,1);if(s.oc.length>j)s.oc.splice(j,1);if(!s.o.length){delete s.o;delete s.oc;delete s.one}else if(s.o.length<2)delete s.one;svSave();renderSvcs()}]]);return}
  if(b.dataset.a==='addO'){s.o=(s.o||[]).slice();s.oc=(s.oc||[]).slice();while(s.oc.length<s.o.length)s.oc.push(0);s.o.push('');s.oc.push(0);renderSvcs();const L=$('#svlist .svw.open').querySelectorAll('[data-k=on]');if(L.length)L[L.length-1].focus();return}};
 $('#nsAdd').onclick=()=>{const n=$('#nsN').value.trim();if(!n)return;const j=svcs.findIndex(x=>svKey(x.n)===svKey(n));if(j>=0){toast((lang==='gu'?'⚠️ આ સર્વિસ પહેલેથી છે – ખોલી: ':'⚠️ Already in the list – opened: ')+svcs[j].n);$('#nsN').value='';svOpen=j;renderSvcs();const w=$('#svlist .svw.open');if(w)w.scrollIntoView({block:'start'});return}svcs.push({n,r:0});ls.set('vmjc_svcs3',svcs);putMeta();$('#nsN').value='';svOpen=svcs.length-1;renderSvcs()};
 
