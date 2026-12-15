@@ -1077,7 +1077,7 @@ function renderDrafts(){const q=$('#srch').value.toUpperCase().replace(/\s/g,'')
  $('#jlist').innerHTML=L.length?L.map(j=>`<div class="jc dr" data-did="${esc(j.id)}">${j.photo?`<img src="${esc(j.photo)}" alt="">`:'<span class="ph"></span>'}<span><span class="pl">${esc(fmtPlate(j.plate||'—'))}</span><small>${esc([j.brand,j.model].filter(Boolean).join(' · '))}</small><small>📝 ${esc(fmtD(j.upd||j.date))}${(j.items||[]).filter(i=>+i.q).length?' · '+(j.items||[]).filter(i=>+i.q).length+' '+(lang==='gu'?'સર્વિસ':'services'):''}${j.by?' · ✍ '+esc(shortOf(j.by,j.byn)):''}</small>${j.notes?`<small class="nt">📝 ${esc(String(j.notes).replace(/\s+/g,' ').slice(0,70))}</small>`:''}</span><button class="dx" data-dx="${esc(j.id)}" aria-label="Delete draft">🗑</button></div>`).join(''):`<p class="none">${esc(lang==='gu'?'કોઈ ડ્રાફ્ટ નથી':'No drafts')}</p>`}
 const jobOrd=(a,b)=>(+b.no||0)-(+a.no||0)||(b.date||0)-(a.date||0); // newest saved job card (highest JC number) first
 function renderList(){$('#drN').textContent=drafts.length;if(lsMode==='draft'){renderDrafts();return}const q=$('#srch').value.toUpperCase().replace(/\s/g,'');const L0=jobs.filter(j=>!q||(j.plate+j.name+j.mob+(j.brand||'')+j.model).toUpperCase().replace(/\s/g,'').includes(q)).sort(jobOrd);const L=L0.filter(j=>billF==='all'||(billF==='done'?!!j.billed:!j.billed));bfilSync(L0);
- $('#jlist').innerHTML=L.length?L.map(j=>`<button class="jc${j.billed?' billed':''}" data-id="${esc(j.id)}">${j.photo?`<img src="${esc(j.photo)}" alt="">`:'<span class="ph"></span>'}
+ $('#jlist').innerHTML=L.length?L.map((j,ix)=>`<button class="jc${j.billed?' billed':''}" data-id="${esc(j.id)}"><span class="srno">${L.length-ix}</span>${j.photo?`<img src="${esc(j.photo)}" alt="">`:'<span class="ph"></span>'}
  <span><span class="pl">${esc(fmtPlate(j.plate))}</span><small>${esc([j.name,j.brand,j.model].filter(Boolean).join(' · '))}</small><small>JC-${String(j.no).padStart(4,'0')} · ${esc(fmtD(j.date))}${esc(whoLine(j))}</small>${j.notes?`<small class="nt">📝 ${esc(String(j.notes).replace(/\s+/g,' ').slice(0,70))}</small>`:''}</span>
  <span class="r"><span class="bilb${j.billed?' on':''}" data-bill="${esc(j.id)}" role="button">${j.billed?'✅':'⬜'}<small>${esc(lang==='gu'?(j.billed?'બિલ બન્યું':'બિલ બાકી'):(j.billed?'Billed':'Bill pending'))}</small></span></span></button>`).join(''):`<p class="none">${esc(t('none'))}</p>`}
 $('#srch').oninput=renderList;
@@ -1421,6 +1421,9 @@ body.billmode #v-new>*:not(#billV):not(#modeBn):not(style){display:none!importan
 .binf .bl{font-size:13.5px;color:#444}
 .bsv th,.bsv td{padding:6px 8px!important;font-size:16px}
 .bnote{background:#fff8e6;border:1px solid #f0d49a;border-radius:10px;padding:6px 10px;font-size:14px}
+.jc{position:relative}
+.jc .srno{position:absolute;left:-6px;top:-6px;min-width:26px;height:26px;padding:0 6px;border-radius:999px;background:var(--navy);color:#fff;font:800 14px/26px system-ui,sans-serif;text-align:center;z-index:2;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+#jlist{padding-left:6px;padding-top:6px}
 .mlev{height:10px;max-width:220px;margin:6px auto 2px;border-radius:6px;background:#e6e8f0;overflow:hidden}.mlev i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1e9e4a,#f5a623,#d93025);transition:width .1s}.mlang .aichip{border-color:#f5a623}.mlang .aichip.on{background:#f5a623!important;color:#111!important;border-color:#f5a623!important}
 </style>
 </body>
