@@ -964,8 +964,9 @@ function save(quiet){if(cur.id&&editing&&!canDel()&&!window.__jcFullNew)return e
  const i=jobs.findIndex(j=>j.id===cur.id);const copy=JSON.parse(JSON.stringify(cur));if(i>=0)jobs[i]=copy;else jobs.unshift(copy);dbPut(copy);
  if(!ls.set('vmjc_jobs',jobs)){jobs.forEach((j,k)=>{if(k>40)j.photo=null});ls.set('vmjc_jobs',jobs)}
  $('#jcNo').textContent='JC-'+String(cur.no).padStart(4,'0')+' · '+fmtD(cur.date)+whoLine(cur);if(!quiet)toast(t('saved'));return true}
-$('#bSave').onclick=()=>{if(isIntake()){intakeDone();return}if(!cur.id&&cur.dOpen&&!canDel()){toast(lang==='gu'?'ડ્રાફ્ટમાંથી સેવ કરેલામાં ફક્ત માલિક મોકલી શકે':'Only the owner can move a draft to Saved');return}if(cur.id&&!editing&&!canEditSaved()){toast(lang==='gu'?'સેવ કરેલું જોબ કાર્ડ ફક્ત માલિક અને મેનેજર બદલી શકે':'Only the owner and manager can edit a saved job card');return}if(cur.id&&!editing){editing=true;applyView();return}if(cur.id&&editing&&!canDel()){editToDraft();return}if(!cur.plate){toast(t('needPlate'));$('#plateIn').focus();return}if(!mobOk()||!kmOk())return;try{normItems();renderItems()}catch(e){}reviewOpen()};
-$('#bDraft').onclick=()=>{if(!cur.dOpen||cur.id)return;if(!mobOk())return;try{normItems()}catch(e){}try{draftSave(true)}catch(e){}toast(lang==='gu'?'💾 ડ્રાફ્ટમાં સેવ થયું – કામ પૂરું થાય ત્યારે ✅ દબાવો':'💾 Saved in Draft – press ✅ when the work is done');show('draft')};
+$('#bSave').onclick=()=>{if(isIntake()){intakeDone();return}if(!cur.id&&cur.dOpen&&!canDel()){toast(lang==='gu'?'ડ્રાફ્ટમાંથી સેવ કરેલામાં ફક્ત માલિક મોકલી શકે':'Only the owner can move a draft to Saved');return}if(cur.id&&!editing&&!canEditSaved()){toast(lang==='gu'?'સેવ કરેલું જોબ કાર્ડ ફક્ત માલિક અને મેનેજર બદલી શકે':'Only the owner and manager can edit a saved job card');return}if(cur.id&&!editing){editing=true;applyView();return}if(cur.id&&editing&&!canDel()){if(!mobOk())return;try{normItems();renderItems()}catch(e){}reviewOpen(editToDraft,lang==='gu'?'💾 બરાબર છે – ડ્રાફ્ટમાં સેવ':'💾 Correct – Save in Draft');return}if(!cur.plate){toast(t('needPlate'));$('#plateIn').focus();return}if(!mobOk()||!kmOk())return;try{normItems();renderItems()}catch(e){}reviewOpen()};
+$('#bDraft').onclick=()=>{if(!cur.dOpen||cur.id)return;if(!mobOk())return;try{normItems();renderItems()}catch(e){}reviewOpen(draftDo,lang==='gu'?'💾 બરાબર છે – ડ્રાફ્ટમાં સેવ':'💾 Correct – Save in Draft')};
+function draftDo(){if(!cur.dOpen||cur.id)return;try{draftSave(true)}catch(e){}toast(canDel()?(lang==='gu'?'💾 ડ્રાફ્ટમાં સેવ થયું – કામ પૂરું થાય ત્યારે ✅ દબાવો':'💾 Saved in Draft – press ✅ when the work is done'):(lang==='gu'?'💾 ડ્રાફ્ટમાં સેવ થયું':'💾 Saved in Draft'));show('draft')}
 function doSave(){if(save()){editing=false;cur=blank();full=null;sq='';$('#svcQ').value='';fillForm();show('list')}}
 
 /* ---------- New Job = quick intake (photo, car number, name, mobile); services are added later from Draft ---------- */
@@ -996,7 +997,7 @@ $('#cMob').addEventListener('input',mobSync);setInterval(mobSync,800);
 function itemView(it){const g=lang==='gu';if(isNT(it.n)){const d=(it.dot||[]).filter(Boolean);return{h:hueN(NT)??45,t:(g?'નવું ટાયર – ':'New Tyre – ')+String(it.n).slice((NT+' – ').length),dot:d}}
  const si=svcs.findIndex(sv=>sv&&(it.n===sv.n||String(it.n).startsWith(sv.n+' ')));if(si<0)return{h:null,t:it.n,dot:[]};const sv=svcs[si];const o=it.n===sv.n?'':String(it.n).slice(sv.n.length+1);
  return{h:hueOf(si),t:(g?(guOf(sv)||sv.n):sv.n)+(o?' ('+(g?guOpt(o):o)+')':''),dot:[]}}
-function reviewOpen(){if(window.__jcFullNew){doSave();return} // __jcFullNew: automatic tests only
+function reviewOpen(onOk,okTxt){const go=typeof onOk==='function'?onOk:doSave;if(window.__jcFullNew){go();return} // __jcFullNew: automatic tests only
  const g=lang==='gu';let el=document.getElementById('rv');if(!el){el=document.createElement('div');el.id='rv';el.className='rv hide';document.body.appendChild(el)}
  const row=(k,v)=>v?`<div class="rvr"><span>${esc(k)}</span><b>${esc(v)}</b></div>`:'';
  const its=(cur.items||[]).filter(i=>+i.q>0);
@@ -1006,10 +1007,10 @@ function reviewOpen(){if(window.__jcFullNew){doSave();return} // __jcFullNew: au
  ${row(g?'ગ્રાહક':'Customer',cur.name)}${row(g?'મોબાઇલ':'Mobile',cur.mob)}${row(g?'ગાડી':'Car',[cur.brand,cur.model].filter(Boolean).join(' '))}${row('KM',cur.km)}
  <div class="rvh">${esc(g?'સર્વિસ':'Services')} (${its.length})</div><div class="rvl">${list}</div>
  ${cur.notes?`<div class="rvh">${esc(g?'નોંધ':'Note')}</div><p class="rvnote">${esc(cur.notes)}</p>`:''}
- <div class="rvbtn"><button type="button" class="ghost" id="rvEdit">✏️ ${esc(g?'સુધારો':'Change')}</button><button type="button" class="pri" id="rvOk">✅ ${esc(g?'બરાબર છે – સેવ કરો':'Correct – Save')}</button></div></div>`;
+ <div class="rvbtn"><button type="button" class="ghost" id="rvEdit">✏️ ${esc(g?'સુધારો':'Change')}</button><button type="button" class="pri" id="rvOk">${esc(okTxt||('✅ '+(g?'બરાબર છે – સેવ કરો':'Correct – Save')))}</button></div></div>`;
  el.classList.remove('hide');document.body.classList.add('noscroll');
  const close=()=>{el.classList.add('hide');document.body.classList.remove('noscroll')};
- $('#rvEdit').onclick=close;$('#rvOk').onclick=()=>{close();doSave()};el.onclick=e=>{if(e.target===el)close()}}
+ $('#rvEdit').onclick=close;$('#rvOk').onclick=()=>{close();go()};el.onclick=e=>{if(e.target===el)close()}}
 
 /* ---------- saved job card: plain row-wise view (for making the bill) ---------- */
 let billKey='';
@@ -1043,15 +1044,17 @@ function toggleBill(id){const j=jobs.find(x=>x.id===id);if(!j)return;const g=lan
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bill]');if(!b)return;e.preventDefault();e.stopPropagation();toggleBill(b.dataset.bill)},true);
 
 /* ---------- auto update: when a newer file is on GitHub, show a banner; one tap loads it fresh ---------- */
-const __JCBUILD='202612151855';
+const __JCBUILD='202612152050';
 const GH={o:'viratmotors22-lang',r:'viratmotors22-lang.github.io',self:'Virat Motors Job Card.html',k:'vmjc_latest'};
 async function ghLatest(force){let c=null;try{c=JSON.parse(localStorage.getItem(GH.k)||'null')}catch(e){}
  if(c&&c.n&&!force&&Date.now()-c.t<15*60e3)return c.n;
  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),8000);const api='https://api.github.com/repos/'+GH.o+'/'+GH.r;
  const ok=f=>/\.html$/i.test(f)&&f!==GH.self&&f.indexOf('/')<0;
- try{const L=await (await fetch(api+'/commits?per_page=6',{signal:ctl.signal,cache:'no-store'})).json();
+ try{const hd={};if(c&&c.e&&c.n)hd['If-None-Match']=c.e;const rs=await fetch(api+'/commits?per_page=6',{signal:ctl.signal,cache:'no-store',headers:hd});
+  if(rs.status===304&&c&&c.n){c.t=Date.now();try{localStorage.setItem(GH.k,JSON.stringify(c))}catch(e){}clearTimeout(to);return c.n}
+  const et=rs.headers.get('etag')||'';const L=await rs.json();
   if(Array.isArray(L))for(const x of L.slice(0,4)){const d=await (await fetch(x.url,{signal:ctl.signal})).json();const f=(d.files||[]).find(f=>ok(f.filename)&&f.status!=='removed');
-   if(f){const h=await fetch('/'+encodeURIComponent(f.filename),{method:'HEAD',cache:'no-store',signal:ctl.signal}).catch(()=>null);if(h&&h.ok){c={n:f.filename,t:Date.now()};try{localStorage.setItem(GH.k,JSON.stringify(c))}catch(e){}clearTimeout(to);return c.n}}}
+   if(f){const h=await fetch('/'+encodeURIComponent(f.filename),{method:'HEAD',cache:'no-store',signal:ctl.signal}).catch(()=>null);if(h&&h.ok){c={n:f.filename,t:Date.now(),e:et};try{localStorage.setItem(GH.k,JSON.stringify(c))}catch(e){}clearTimeout(to);return c.n}}}
   const T=await (await fetch(api+'/contents/',{signal:ctl.signal,cache:'no-store'})).json();
   if(Array.isArray(T)){const num=n=>{const m=n.match(/\((\d+)\)\.html$/i);return m?+m[1]:0};const C=T.map(x=>x.name).filter(ok).sort((a,b)=>num(b)-num(a));if(C.length){c={n:C[0],t:Date.now()};try{localStorage.setItem(GH.k,JSON.stringify(c))}catch(e){}clearTimeout(to);return c.n}}
  }catch(e){}clearTimeout(to);return c&&c.n?c.n:null}
@@ -1059,11 +1062,11 @@ const ghUrl=n=>'/'+encodeURIComponent(n);
 (function(){if(!/github\.io$/i.test(location.hostname))return;const RX=new RegExp('__JC'+'BUILD=\'([0-9]{8,})\'');let shown=false,lastApi=0,goTo=location.pathname;
  async function bOf(path){try{const rs=await fetch(path+'?nc='+Date.now(),{cache:'no-store'});if(!rs.ok)return '';const m=(await rs.text()).match(RX);return m?m[1]:''}catch(e){return ''}}
  async function chk(){if(shown)return;let best=__JCBUILD,bp='';const b0=await bOf(location.pathname);if(b0>best){best=b0;bp=location.pathname}
-  if(Date.now()-lastApi>15*60e3){lastApi=Date.now();const n=await ghLatest(false);if(n){const p=ghUrl(n);if(decodeURIComponent(p)!==decodeURIComponent(location.pathname)){const b1=await bOf(p);if(b1>best){best=b1;bp=p}}}}
-  if(bp){goTo=bp;show(best)}}
+  if(Date.now()-lastApi>60e3){lastApi=Date.now();const n=await ghLatest(true);if(n){const p=ghUrl(n);if(decodeURIComponent(p)!==decodeURIComponent(location.pathname)){const b1=await bOf(p);if(b1>best){best=b1;bp=p}}}}
+  if(bp){goTo=bp;const safe=(()=>{const d=document.getElementById('dlg');return !d||d.classList.contains('hide')})()&&!editing&&(view!=='new'||(isIntake()&&!drWorth()));if(safe){try{draftSave()}catch(e){}location.replace(goTo+'?v='+best);return}show(best)}}
  function show(v){shown=true;const b=document.createElement('button');b.type='button';b.className='updbn';b.textContent=lang==='gu'?'🔄 એપનું નવું અપડેટ આવ્યું – અહીં દબાવો':'🔄 New app update – tap here';
   b.onclick=()=>{try{draftSave()}catch(e){}location.replace(goTo+'?v='+v)};document.body.appendChild(b)}
- setTimeout(chk,4000);setInterval(chk,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
+ setTimeout(chk,1500);setInterval(chk,2*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
  if(/[?&]v=/.test(location.search))try{history.replaceState(history.state,'',location.pathname)}catch(e){}})();
 
 /* ---------- version tag: shows which file is running; turns green + message when a new upload is running for the first time ---------- */
@@ -1073,6 +1076,16 @@ const ghUrl=n=>'/'+encodeURIComponent(n);
  const fresh=()=>{const p=String(na).split('|');return p[0]===b&&Date.now()-(+p[1]||0)<864e5};
  const set=()=>{if(!el)return;const f=fresh();el.textContent=(f?'🆕 ':'')+'v '+txt;el.classList.toggle('new',f)};set();setInterval(set,5000);
  if(isNew)setTimeout(()=>{const d=document.createElement('div');d.className='newver';d.textContent=(lang==='gu'?'✅ નવું અપડેટ ચાલુ થયું · ':'✅ New update is running · ')+'v '+txt;document.body.appendChild(d);setTimeout(()=>d.remove(),7000)},1500)})();
+
+/* ---------- reminder: bills still pending from earlier days (owner + manager) ---------- */
+function oldPending(){const t0=new Date();t0.setHours(0,0,0,0);return jobs.filter(j=>j&&!j.draft&&!j.billed&&(j.date||0)<t0.getTime())}
+function billRemStrip(){try{if(!canEditSaved()||lsMode==='draft'||billF==='pend')return '';const n=oldPending().length;if(!n)return '';const g=lang==='gu';
+ return `<button type="button" class="billrem" data-billrem="1">⏰ ${esc(g?('પહેલાંના દિવસોના '+n+' બિલ બનાવવાના બાકી છે – જુઓ'):(n+' bill(s) from earlier days still pending – show'))}</button>`}catch(e){return ''}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-billrem]')){billF='pend';renderList();try{scrollTo(0,0)}catch(e){}}},true);
+function billRemind(){try{if(!canEditSaved())return;const L=oldPending();if(!L.length)return;const k=ymd(new Date());let last='';try{last=localStorage.getItem('vmjc_billRem')||''}catch(e){}if(last===k)return;
+ try{localStorage.setItem('vmjc_billRem',k)}catch(e){}const g=lang==='gu';const days=[...new Set(L.map(j=>fmtDay(new Date(j.date)).replace(/^\w+, /,'')))].slice(0,3).join(', ');
+ dlg(g?('⏰ યાદ અપાવું: પહેલાંના દિવસોના '+L.length+' બિલ બનાવવાના બાકી છે ('+days+')'):('⏰ Reminder: '+L.length+' bill(s) from earlier days are still pending ('+days+')'),[[g?'📋 બાકી બિલ બતાવો':'📋 Show pending bills','nav',()=>{billF='pend';show('list');renderList()}]])}catch(e){}}
+setTimeout(()=>{let n=0;const iv=setInterval(()=>{n++;if(jobs.length||n>20){clearInterval(iv);billRemind()}},1000)},2500);
 function bDelSync(){const b=document.getElementById('bDel');if(b)b.classList.toggle('hide',!(drWorth()||(cur.id&&canDel())))}setInterval(bDelSync,500);
 $('#bDel').onclick=()=>{if(cur.id){if(!canDel())return;dlg(lang==='gu'?'આ સેવ કરેલું જોબ કાર્ડ કાયમ માટે ડિલીટ કરવું?':'Delete this saved job card for ever?',[[lang==='gu'?'🗑 હા, ડિલીટ કરો':'🗑 Yes, delete','nav',()=>{dbDel(cur.id);jobs=jobs.filter(j=>j.id!==cur.id);ls.set('vmjc_jobs',jobs);cur=blank();full=null;fillForm();bDelSync();toast(lang==='gu'?'ડિલીટ થયું':'Deleted')}]]);return}if(!drWorth())return;dlg(lang==='gu'?'આ ગાડીની એન્ટ્રી ભૂંસી નાખવી? ફોટો, નંબર અને સર્વિસ બધું નીકળી જશે.':'Delete this car entry? Photo, number and services will all be removed.',[[lang==='gu'?'🗑 હા, ભૂંસી નાખો':'🗑 Yes, delete','nav',()=>{const id=cur.draftId;if(id){dbDel(id);drafts=drafts.filter(d=>d.id!==id)}drLast='';cur=blank();full=null;sq='';$('#svcQ').value='';fillForm();bDelSync();try{renderList()}catch(e){}scrollTo(0,0);toast(lang==='gu'?'એન્ટ્રી ભૂંસી નાખી':'Entry deleted')}]])};
 $('#bNew').onclick=()=>{if(isIntake()&&drWorth()){toast(lang==='gu'?'પહેલા સેવ દબાવો (અથવા 🗑 થી ભૂંસો), પછી નવી ગાડી':'First tap Save (or delete with 🗑), then the next car');return}if(drWorth()){draftSave()}drLast='';cur=blank();full=null;sq='';$('#svcQ').value='';fillForm();scrollTo(0,0);toast(t('unsaved'))};
@@ -1114,9 +1127,9 @@ function renderDrafts(){const q=$('#srch').value.toUpperCase().replace(/\s/g,'')
  $('#jlist').innerHTML=L.length?L.map(j=>`<div class="jc dr" data-did="${esc(j.id)}">${j.photo?`<img src="${esc(j.photo)}" alt="">`:'<span class="ph"></span>'}<span><span class="pl">${esc(fmtPlate(j.plate||'—'))}</span><small>${esc([j.brand,j.model].filter(Boolean).join(' · '))}</small><small>📝 ${esc(fmtD(j.upd||j.date))}${(j.items||[]).filter(i=>+i.q).length?' · '+(j.items||[]).filter(i=>+i.q).length+' '+(lang==='gu'?'સર્વિસ':'services'):''}${j.by?' · ✍ '+esc(shortOf(j.by,j.byn)):''}</small>${j.notes?`<small class="nt">📝 ${esc(String(j.notes).replace(/\s+/g,' ').slice(0,70))}</small>`:''}</span><button class="dx" data-dx="${esc(j.id)}" aria-label="Delete draft">🗑</button></div>`).join(''):`<p class="none">${esc(lang==='gu'?'કોઈ ડ્રાફ્ટ નથી':'No drafts')}</p>`}
 const jobOrd=(a,b)=>(+b.no||0)-(+a.no||0)||(b.date||0)-(a.date||0); // newest saved job card (highest JC number) first
 function renderList(){$('#drN').textContent=drafts.length;if(lsMode==='draft'){renderDrafts();return}const q=$('#srch').value.toUpperCase().replace(/\s/g,'');const L0=jobs.filter(j=>!q||(j.plate+j.name+j.mob+(j.brand||'')+j.model).toUpperCase().replace(/\s/g,'').includes(q)).sort(jobOrd);const L=L0.filter(j=>billF==='all'||(billF==='done'?!!j.billed:!j.billed));bfilSync(L0);
- $('#jlist').innerHTML=L.length?L.map((j,ix)=>`<button class="jc${j.billed?' billed':''}" data-id="${esc(j.id)}"><span class="srno">${L.length-ix}</span>${j.photo?`<img src="${esc(j.photo)}" alt="">`:'<span class="ph"></span>'}
+ let lastDay='';$('#jlist').innerHTML=(billRemStrip())+(L.length?L.map((j,ix)=>{const dk=ymd(new Date(j.date||0));const sep=billF==='pend'&&dk!==lastDay?`<div class="dsep">${esc(fmtDay(new Date(j.date||0)))}</div>`:'';lastDay=dk;return sep+`<button class="jc${j.billed?' billed':''}" data-id="${esc(j.id)}"><span class="srno">${L.length-ix}</span>${j.photo?`<img src="${esc(j.photo)}" alt="">`:'<span class="ph"></span>'}
  <span><span class="pl">${esc(fmtPlate(j.plate))}</span><small>${esc([j.name,j.brand,j.model].filter(Boolean).join(' · '))}</small><small>JC-${String(j.no).padStart(4,'0')} · ${esc(fmtD(j.date))}${esc(whoLine(j))}</small>${j.notes?`<small class="nt">📝 ${esc(String(j.notes).replace(/\s+/g,' ').slice(0,70))}</small>`:''}</span>
- <span class="r"><span class="bilb${j.billed?' on':''}" data-bill="${esc(j.id)}" role="button">${j.billed?'✅':'⬜'}<small>${esc(lang==='gu'?(j.billed?'બિલ બન્યું':'બિલ બાકી'):(j.billed?'Billed':'Bill pending'))}</small></span></span></button>`).join(''):`<p class="none">${esc(t('none'))}</p>`}
+ <span class="r"><span class="bilb${j.billed?' on':''}" data-bill="${esc(j.id)}" role="button">${j.billed?'✅':'⬜'}<small>${esc(lang==='gu'?(j.billed?'બિલ બન્યું':'બિલ બાકી'):(j.billed?'Billed':'Bill pending'))}</small></span></span></button>`}).join(''):`<p class="none">${esc(t('none'))}</p>`)}
 $('#srch').oninput=renderList;
 $('#jlist').onclick=e=>{const x=e.target.closest('[data-dx]');if(x){const id=x.dataset.dx;dlg(lang==='gu'?'આ ડ્રાફ્ટ કાઢી નાખવો?':'Delete this draft?',[[t('yes'),'nav',()=>{dbDel(id);drafts=drafts.filter(d=>d.id!==id);if(cur.draftId===id)delete cur.draftId;renderList()}]]);return}
  const dd=e.target.closest('[data-did]');if(dd){const d=drafts.find(x=>x.id===dd.dataset.did);if(d)openDraft(d);return}
@@ -1237,7 +1250,9 @@ window.__jcStkUp=waSet;
 /* report order = the order of the Services list (option order inside a service); owner can move services ▲▼ */
 function repNm(n){if(n==='Wheel Balance'){const w=svcs.find(x=>x&&x.n===n);const o=w&&(w.o||[]).find(o=>/normal/i.test(String(o)));if(o)return n+' '+o}return n}
 function svRank(n){if(isNT(n)||n===NT){const k=svcs.findIndex(x=>x&&x.n===NT);return (k<0?900:k)*100+50}for(let i=0;i<svcs.length;i++){const s=svcs[i];if(!s)continue;if(s.n===n)return i*100;const k=(s.o||[]).findIndex(o=>s.n+' '+o===n);if(k>=0)return i*100+k+1}return 1e6}
-const svOrd=(x,y)=>svRank(x[0])-svRank(y[0])||y[1]-x[1]||String(x[0]).localeCompare(String(y[0]));
+const REPTOP=['wheel alignment','wheel balance','tyre side change','alloy side change'];
+function svTier(n){const nm=String(n).toLowerCase();if(REPTOP.some(t=>nm===t||nm.startsWith(t+' ')))return 0;return cOf(n)>0?1:2} // fixed top 4, then services with commission, then the rest
+const svOrd=(x,y)=>svTier(x[0])-svTier(y[0])||svRank(x[0])-svRank(y[0])||y[1]-x[1]||String(x[0]).localeCompare(String(y[0]));
 function renderRep(){const [s,e,a,b]=repRange();
  $$('#repP button').forEach(x=>x.classList.toggle('on',x.dataset.p===repP));$('#repC').classList.toggle('hide',repP!=='custom');
  const lbl=ymd(a)===ymd(b)?fmtDay(a):fmtDay(a)+' – '+fmtDay(b);$('#repLbl').textContent=lbl;
@@ -1479,6 +1494,11 @@ body.billmode #v-new>*:not(#billV):not(#modeBn):not(style){display:none!importan
 .newver{position:fixed;left:12px;right:12px;top:12px;z-index:300;padding:12px 14px;border-radius:14px;background:#1f9d55;color:#fff;font-weight:800;font-size:16px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 :root{color-scheme:only light}
 .need,input.need{color:#14163a!important;-webkit-text-fill-color:#14163a}
+.ntd .ntb span{color:#111!important}
+.ntd .ntl>span{color:#d10000!important;font-weight:700}
+.ntd .ntl>span small{color:#555!important;font-weight:500}
+.dsep{margin:14px 0 6px;padding:4px 10px;border-radius:8px;background:#eef1f7;color:var(--navy);font-weight:800;font-size:14px}
+.billrem{display:block;width:100%;margin:0 0 10px;padding:10px 12px;border:2px solid #f0b44c;border-radius:12px;background:#fff4e0;color:#8a4b00;font-weight:800;font-size:15px;text-align:left}
 .mlev{height:10px;max-width:220px;margin:6px auto 2px;border-radius:6px;background:#e6e8f0;overflow:hidden}.mlev i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1e9e4a,#f5a623,#d93025);transition:width .1s}.mlang .aichip{border-color:#f5a623}.mlang .aichip.on{background:#f5a623!important;color:#111!important;border-color:#f5a623!important}
 </style>
 </body>
