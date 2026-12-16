@@ -275,6 +275,8 @@ body.nosvc .tabs [data-v="svc"],body.norep .tabs [data-v="rep"],.worker .tabs [d
 <style>.lsw{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}.lsw button{min-height:44px;border-radius:12px;background:var(--card);color:var(--nv);font:700 16px Hind,sans-serif;border:1.5px solid #dbe3ee}.lsw button.on{background:#282972;color:#fff;border-color:#282972}.tabs .dn{display:inline-block;min-width:22px;padding:0 6px;border-radius:999px;background:#f5a623;color:#111;font-size:13px;margin-left:6px}.jc.dr{border:2px dashed #f5a623}.jc .dx{background:none;border:0;color:#c0392b;font-size:22px;padding:4px 8px;min-height:0}</style>
 
 <div id="shL"></div>
+<div class="rp lsp" id="lsP"></div>
+<div class="rc hide" id="lsC"><div><label for="lsF" data-t="rFrom">From</label><input type="date" id="lsF"></div><div><label for="lsT" data-t="rTo">To</label><input type="date" id="lsT"></div></div>
 <input class="srch" id="srch" data-tp="search" placeholder="Search car number, name, mobile">
 <div id="bfil" class="bfil"></div>
 <div id="jlist"></div>
@@ -286,6 +288,7 @@ body.nosvc .tabs [data-v="svc"],body.norep .tabs [data-v="rep"],.worker .tabs [d
 </style>
 <section id="v-svc" class="view hide">
 <p class="hint" data-t="masterHint" style="margin:0 0 12px">Your service list. Tap ✏️ to edit. Use ▲▼ to change the order – the Report and job card follow this order.</p>
+<input id="svS" class="svs" autocomplete="off" placeholder="🔍 Search service… (alignment, balance, valve)">
 <div id="svlist"></div>
 <div class="sv"><input id="nsN" data-tp="newSvc" placeholder="New service"><button class="pri" id="nsAdd" style="padding:0">+</button></div>
 </section>
@@ -295,6 +298,13 @@ body.nosvc .tabs [data-v="svc"],body.norep .tabs [data-v="rep"],.worker .tabs [d
 .rp button{background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;flex:1 1 auto}
 .rp button.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .rc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.rtab{margin-bottom:10px}.cmt{display:grid;gap:6px;margin-top:10px}.cmr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px;font-size:16px}.cmr b{white-space:nowrap}.cmr .cma{color:#1f7a44;min-width:70px;text-align:right}.cmtot{display:flex;justify-content:space-between;align-items:center;background:#f5a623;color:#111;border-radius:14px;padding:14px 16px;margin-top:6px;font-size:18px;font-weight:800}.cmtot b{font-size:26px}
+.svs{margin:0 0 10px;font-size:17px;min-height:50px;border:2px solid #0C8FCD;border-radius:14px;padding:0 14px;width:100%}
+.dsep .dcnt{float:right;font-weight:700;font-size:13px;color:#555}.drtag{font-size:11px;padding:1px 6px;border-radius:6px;background:#f5a623;color:#111}
+.bfall{flex-basis:100%;font-size:12px;font-weight:700;color:#667;margin:0 0 -2px 4px}.tdstrip{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:#282972;color:#fff;border-radius:14px;padding:10px 14px;margin:0 0 10px;font-size:15px;font-weight:700}.tdstrip b{font-size:17px}
+.lsp{margin:0 0 8px}.lsp.hide{display:none}
+.rst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.rst div{background:#e3f3fb;border:2px solid #0C8FCD;border-radius:14px;padding:10px 6px;text-align:center;color:#282972}.rst .rsT{grid-column:1/-1;background:#282972;color:#fff;border-color:#282972;display:flex;align-items:center;justify-content:space-between;padding:12px 18px}.rst b{display:block;font-size:26px;line-height:1.1}.rst .rsT b{font-size:34px;order:2}.rst span{font-size:13px;font-weight:700;display:block}.rst .rsT span{font-size:17px}.rst small{display:block;font-size:12px;color:#555}
+.rk3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.rk3 div{background:#e3f3fb;border:2px solid #0C8FCD;border-radius:14px;padding:10px 8px;text-align:center;color:#282972}.rk3 b{display:block;font-size:28px;line-height:1.1}.rk3 span{font-size:13px;font-weight:700}
 .rk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 .rk div{background:var(--navy);color:#fff;border-radius:16px;padding:14px 16px}
 .rk b{display:block;font:400 36px/1.1 'Russo One',sans-serif}.rk span{color:#c9d2ff;font-size:15px}
@@ -333,6 +343,7 @@ body.nocom .cm,body.nocom .rcm,body.nocom .rq small,body.noown .ownonly{display:
 <p class="hint" data-t="admWk" style="margin-top:14px">Workers and managers are added in the Tyre Stock app (Admin → Workers and managers). The same people can use Job Card.</p>
 </section>
 <section id="v-rep" class="view hide">
+<div id="repTab"></div>
 <div id="shR"></div>
 <div class="rp" id="repP"><button data-p="today" data-t="rToday">Today</button><button data-p="yest" data-t="rYest">Yesterday</button><button data-p="week" data-t="rWeek">Last 7 days</button><button data-p="month" data-t="rMonth">This month</button><button data-p="custom" data-t="rCustom">Choose dates</button></div>
 <div class="rc hide" id="repC"><div><label for="repF" data-t="rFrom">From</label><input type="date" id="repF"></div><div><label for="repT" data-t="rTo">To</label><input type="date" id="repT"></div></div>
@@ -474,7 +485,7 @@ function normItems(){if(!cur||!Array.isArray(cur.items))return;try{const w=svcs.
   const keep=(sv.n==='Wheel Balance'&&its.find(it=>/alloy/i.test(it.n)))||its[its.length-1];keep.q=Math.max(...its.map(i=>+i.q||0));L=L.filter(it=>!its.includes(it)||it===keep)});
  cur.items=L}
 function setQty(n,v){v=Math.max(0,Math.min(999,Math.floor(+v||0)));if(/^(Wheel Alignment|Tyre Rotation)\b/.test(n))v=Math.min(v,1); // one per caralignFix(n,v);
- {const sv=exSvc(n);if(sv&&v>0){const others=cur.items.filter(x=>x.n!==n&&String(x.n).startsWith(sv.n+' ')||x.n===sv.n);if(others.length){if(!qOf(n))v=Math.max(v,...others.map(x=>+x.q||0));cur.items=cur.items.filter(x=>!others.includes(x))}}}const i=cur.items.findIndex(x=>x.n===n);if(!v){if(i>=0)cur.items.splice(i,1)}else if(i>=0){cur.items[i].q=v;if(ME)cur.items[i].by=ME}else{const it={n,q:v,r:0};if(ME)it.by=ME;cur.items.push(it)}}
+ {const sv=exSvc(n);if(sv&&v>0){const others=cur.items.filter(x=>x.n!==n&&String(x.n).startsWith(sv.n+' ')||x.n===sv.n);if(others.length){if(!qOf(n))v=Math.max(v,...others.map(x=>+x.q||0));cur.items=cur.items.filter(x=>!others.includes(x))}}}const i=cur.items.findIndex(x=>x.n===n);if(!v){if(i>=0)cur.items.splice(i,1)}else if(i>=0){cur.items[i].q=v;if(ME)cur.items[i].by=ME}else{const it={n,q:v,r:0,h:{[ymd(new Date())]:v}};if(ME)it.by=ME;cur.items.push(it)}}
 function addItem(n,r){setQty(n,qOf(n)+1);renderItems()}
 function matches(s){const q=sq.toLowerCase().trim();if(!q)return true;const hay=(s.n+' '+(s.o||[]).join(' ')+' '+(KW[s.n]||'')).toLowerCase(),ws=hay.split(/[^a-z0-9]+/);return q.split(/\s+/).every(w=>w.length>=4?hay.includes(w):ws.some(x=>x.startsWith(w)))}
 const nameOf=row=>{const s=svcs[row.dataset.i];return row.dataset.o!=null?s.n+' '+s.o[row.dataset.o]:s.n};
@@ -976,7 +987,7 @@ function brandSync(){try{const t=SHOPS[myShop()].split(' ')[1];document.querySel
 setInterval(brandSync,1500);
 function drWorth(){return !cur.id&&!!(cur.photo||cur.plate||(cur.items||[]).some(i=>+i.q))}
 function draftSave(force){if(!drWorth())return;if(!force&&isIntake())return; // New Job goes to Draft only when Save is pressed
-if(!cur.draftId)cur.draftId='d'+Date.now().toString(36);if(!cur.shop)cur.shop=myShop();try{cur.items=itemSort(cur.items||[])}catch(e){}const d=JSON.parse(JSON.stringify(cur));d.id=cur.draftId;delete d.draftId;d.draft=true;d.upd=Date.now();d.by=ME||window.__jcMe||'';d.byn=myShort();const k=JSON.stringify(d).replace(/"upd":\d+,?/,'');if(k===drLast)return;drLast=k;dbPut(d);pdSet(d.id,d);const i=drafts.findIndex(x=>x.id===d.id);if(i>=0)drafts[i]=d;else drafts.unshift(d)}
+if(!cur.draftId)cur.draftId='d'+Date.now().toString(36);if(!cur.shop)cur.shop=myShop();try{cur.items=itemSort(cur.items||[]);stampItems(cur.items,cur.date)}catch(e){}const d=JSON.parse(JSON.stringify(cur));d.id=cur.draftId;delete d.draftId;d.draft=true;d.upd=Date.now();d.by=ME||window.__jcMe||'';d.byn=myShort();const k=JSON.stringify(d).replace(/"upd":\d+,?/,'');if(k===drLast)return;drLast=k;dbPut(d);pdSet(d.id,d);const i=drafts.findIndex(x=>x.id===d.id);if(i>=0)drafts[i]=d;else drafts.unshift(d)}
 setInterval(()=>{try{draftSave()}catch(e){}try{const n=$('#drN');const dn=drafts.filter(d=>shOk(d)).length;n.textContent=dn;n.style.display=dn?'':'none';wdBadge()}catch(e){}},3000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)try{draftSave()}catch(e){}});window.addEventListener('pagehide',()=>{try{draftSave()}catch(e){}});
 function openDraft(d,dup){const keep=(!cur.id&&(dup||!cur.draftId)&&cur.photo)?cur.photo:null;if(dup&&!cur.id&&cur.draftId&&cur.draftId!==d.id){const od=cur.draftId;dbDel(od);drafts=drafts.filter(x=>x.id!==od)}cur=JSON.parse(JSON.stringify(d));cur.draftId=d.id;cur.id=null;cur.dOpen=true;delete cur.draft;delete cur.upd;delete cur.by;if(!cur.photo&&keep)cur.photo=keep;drLast='';editing=false;full=null;fillForm();show('new');toast(lang==='gu'?'📝 ડ્રાફ્ટ ખુલ્યો':'📝 Draft opened');drAutoRead()}
@@ -1010,7 +1021,7 @@ function editToDraft(){const oid=cur.id;if(!oid)return false;if(!mobOk())return 
  drLast='';cur=blank();full=null;try{fillForm()}catch(e){}toast(g?'📝 ફેરફાર ડ્રાફ્ટમાં ગયો – માલિક સેવ કરશે ત્યારે સેવ કરેલું બદલાશે':'📝 Change went to Draft – the saved card changes when the owner saves');show('draft');return false}
 function save(quiet){if(cur.id&&editing&&!canDel()&&!window.__jcFullNew)return editToDraft();if(!cur.id&&!canDel()&&!window.__jcFullNew){toast(lang==='gu'?'ડ્રાફ્ટમાંથી સેવ કરેલામાં ફક્ત માલિક મોકલી શકે':'Only the owner can move a draft to Saved');return false}learnModel();if(!mobOk())return false;if(!kmOk())return false;if(!cur.plate){toast(t('needPlate'));$('#plateIn').focus();return false}
  if(String(cur.plate).includes('?')){toast(lang==='gu'?'ગાડી નંબરમાં ? ની જગ્યાએ સાચો અક્ષર લખો':'Fill the ? places in the car number');const pi=$('#plateIn');pi.classList.add('need');pi.focus();plSel(pi);return false}
- delete cur.wdone;delete cur.wdBy;delete cur.wdAt;try{cur.items=itemSort(cur.items||[])}catch(e){}if(cur.draftId){const did=cur.draftId;delete cur.draftId;dbDel(did);drafts=drafts.filter(d=>d.id!==did);drLast=''}
+ delete cur.wdone;delete cur.wdBy;delete cur.wdAt;try{cur.items=itemSort(cur.items||[]);stampItems(cur.items,cur.date)}catch(e){}if(cur.draftId){const did=cur.draftId;delete cur.draftId;dbDel(did);drafts=drafts.filter(d=>d.id!==did);drLast=''}
  {const m=ME||window.__jcMe||'',sn=myShort();if(!cur.id){cur.cb=m;cur.cbn=sn}else if(m){cur.eb=m;cur.ebn=sn;cur.et=Date.now()}}
  if(!cur.shop)cur.shop=myShop();if(!cur.id){cur.id=cur.origId||Date.now().toString(36);if(!cur.no){cur.no=nextNo(shopOf(cur));if(shopOf(cur)==='vm'){seq=Math.max(seq,cur.no);ls.set('vmjc_seq',seq)}}}delete cur.origId;
  const i=jobs.findIndex(j=>j.id===cur.id);const copy=JSON.parse(JSON.stringify(cur));if(i>=0)jobs[i]=copy;else jobs.unshift(copy);dbPut(copy);
@@ -1047,6 +1058,14 @@ $('#cMob').addEventListener('input',mobSync);setInterval(mobSync,800);
 
 /* ---------- short summary before saving, so the worker can check the entry ---------- */
 /* fixed order of work on a job: alignment, balance, weight, tyre/alloy change (and tyres), side change, valve, then the rest in Services-list order */
+/* it.h = {day: qty done that day}. Items from before this have no h: they count on the job's own date */
+function stampItems(items,jd){const td=ymd(new Date());(items||[]).forEach(it=>{const q=+it.q||0;if(!it.h||typeof it.h!=='object'){it.h={[ymd(new Date(jd||Date.now()))]:q};return}let sum=Object.values(it.h).reduce((a,b)=>a+(+b||0),0);if(q>sum)it.h[td]=(+it.h[td]||0)+(q-sum);else if(q<sum){let over=sum-q;for(const k of Object.keys(it.h).sort().reverse()){const tk=Math.min(over,+it.h[k]||0);it.h[k]=(+it.h[k]||0)-tk;over-=tk;if(!it.h[k])delete it.h[k];if(!over)break}}})}
+function itemDays(it,j){if(it.h&&typeof it.h==='object'&&Object.keys(it.h).length)return Object.entries(it.h).map(([d,q])=>[d,+q||0]);return [[ymd(new Date((j&&j.date)||0)),+it.q||0]]}
+/* report rows: one per car per day it had work in the date range — saved cars AND drafts */
+function repJobs(s0,e0,sh){const out=[];[...jobs,...drafts].forEach(j=>{if(!j||!shOk(j,sh))return;const by={};let any=false;(j.items||[]).forEach(it=>{if(!(+it.q>0))return;any=true;itemDays(it,j).forEach(([d,q])=>{if(!q)return;const t0=pd(d);if(!t0)return;const tt=t0.getTime();if(tt<s0||tt>e0)return;(by[d]=by[d]||[]).push({n:it.n,q})})});
+ if(!any&&!j.draft&&j.date>=s0&&j.date<=e0){out.push({id:j.id,shop:j.shop,date:j.date,items:[]});return}
+ Object.entries(by).forEach(([d,its])=>out.push({id:j.id,shop:j.shop,date:pd(d).getTime()+12*36e5,items:its,draft:!!j.draft}))});return out}
+const nCars=J=>new Set(J.map(j=>j.id)).size;
 function itemRank(n){n=String(n||'');if(/^Wheel Alignment\b/.test(n))return 1;if(/^Wheel Balance\b/.test(n))return 2;if(/^Balance Weight\b/.test(n))return 3;if(/^(Tyre Change|Alloy Change)\b/.test(n))return 4;if(isNT(n)||/^(New Tyre|Second Tyre)\b/.test(n))return 4.5;if(/^(Tyre Side Change|Alloy Side Change)\b/.test(n))return 5;if(/valve/i.test(n))return 6;const i=svcs.findIndex(x=>x&&(n===x.n||n.startsWith(x.n+' ')));return 7+(i<0?999:i)/1000}
 const itemSort=a=>a.map((x,i)=>[x,i]).sort((p,q)=>itemRank(p[0].n)-itemRank(q[0].n)||p[1]-q[1]).map(x=>x[0]);
 function itemView(it){const g=lang==='gu';if(isNT(it.n)){const d=(it.dot||[]).filter(Boolean);const r0=String(it.n).slice((NT+' – ').length);return{h:hueN(NT)??45,t:'New Tyre – '+r0,gu:g?'નવું ટાયર – '+r0:'',dot:d}}
@@ -1088,8 +1107,13 @@ function billSync(on){document.body.classList.toggle('billmode',on);let el=docum
 
 /* ---------- bill made? tick on saved job cards (owner + manager) ---------- */
 let billF='all';
-function bfilSync(L0){const el=document.getElementById('bfil');if(!el)return;const on=lsMode!=='draft';el.classList.toggle('hide',!on);if(!on)return;const g=lang==='gu';const nd=L0.filter(j=>j.billed).length,np=L0.length-nd;
- const B=[['all',(g?'બધી':'All')+' '+L0.length],['pend','⬜ '+(g?'બિલ બાકી':'Pending')+' '+np],['done','✅ '+(g?'બિલ બન્યું':'Billed')+' '+nd]];
+let lsP='today';
+function lsRange(){const n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate());let a=t0,b=t0;if(lsP==='yest'){a=new Date(t0);a.setDate(a.getDate()-1);b=a}else if(lsP==='week'){a=new Date(t0);a.setDate(a.getDate()-6)}else if(lsP==='month'){a=new Date(t0.getFullYear(),t0.getMonth(),1)}else if(lsP==='custom'){a=pd($('#lsF').value)||t0;b=pd($('#lsT').value)||t0;if(a>b){const x=a;a=b;b=x}}return [a.getTime(),new Date(b.getFullYear(),b.getMonth(),b.getDate()+1).getTime()-1]}
+function lsBar(){const el=document.getElementById('lsP');if(!el)return;const on=lsMode!=='draft';el.classList.toggle('hide',!on);$('#lsC').classList.toggle('hide',!on||lsP!=='custom');if(!on)return;const g=lang==='gu';const B=[['today',g?'આજે':'Today'],['yest',g?'ગઈકાલે':'Yesterday'],['week',g?'7 દિવસ':'Last 7 days'],['month',g?'આ મહિનો':'This month'],['custom',g?'તારીખ પસંદ કરો':'Choose dates']];el.innerHTML=B.map(([k,l])=>`<button type="button" data-lp="${k}" class="${lsP===k?'on':''}">${esc(l)}</button>`).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('#lsP [data-lp]');if(!b)return;lsP=b.dataset.lp;if(lsP==='custom'){const td=ymd(new Date());if(!$('#lsF').value)$('#lsF').value=td;if(!$('#lsT').value)$('#lsT').value=td}renderList()});
+setTimeout(()=>{try{$('#lsF').onchange=renderList;$('#lsT').onchange=renderList}catch(e){}},500);
+function bfilSync(L0,nDr){nDr=nDr||0;const el=document.getElementById('bfil');if(!el)return;const on=lsMode!=='draft';el.classList.toggle('hide',!on);if(!on)return;const g=lang==='gu';const nd=L0.filter(j=>j.billed).length,np=L0.length-nd+nDr;
+ const B=[['all',(g?'બધી':'All')+' '+(L0.length+nDr)],['pend','⬜ '+(g?'બિલ બાકી':'Pending')+' '+np],['done','✅ '+(g?'બિલ બન્યું':'Billed')+' '+nd]];
  el.innerHTML=B.map(([k,tx])=>`<button type="button" data-bf="${k}" class="${billF===k?'on':''}">${esc(tx)}</button>`).join('')}
 document.addEventListener('click',e=>{const f=e.target.closest('#bfil [data-bf]');if(f){billF=f.dataset.bf;renderList()}},true);
 function toggleBill(id){const j=jobs.find(x=>x.id===id);if(!j)return;const g=lang==='gu';
@@ -1100,7 +1124,7 @@ function toggleBill(id){const j=jobs.find(x=>x.id===id);if(!j)return;const g=lan
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bill]');if(!b)return;e.preventDefault();e.stopPropagation();toggleBill(b.dataset.bill)},true);
 
 /* ---------- auto update: when a newer file is on GitHub, show a banner; one tap loads it fresh ---------- */
-const __JCBUILD='202612162050';
+const __JCBUILD='202612162245';
 const GH={o:'viratmotors22-lang',r:'viratmotors22-lang.github.io',self:'Virat Motors Job Card.html',k:'vmjc_latest2'};
 async function ghLatest(force){let c=null;try{c=JSON.parse(localStorage.getItem(GH.k)||'null')}catch(e){}
  if(c&&c.n&&!force&&Date.now()-c.t<15*60e3)return c.n;
@@ -1138,7 +1162,7 @@ const ghUrl=n=>'/'+encodeURIComponent(n);
 function oldPending(){const t0=new Date();t0.setHours(0,0,0,0);return jobs.filter(j=>j&&!j.draft&&!j.billed&&(j.date||0)<t0.getTime()&&(isOwnr()||shopOf(j)===myShop()))}
 function billRemStrip(){try{if(!can('bill')||lsMode==='draft'||billF==='pend')return '';const n=oldPending().length;if(!n)return '';const g=lang==='gu';
  return `<button type="button" class="billrem" data-billrem="1">⏰ ${esc(g?('પહેલાંના દિવસોના '+n+' બિલ બનાવવાના બાકી છે – જુઓ'):(n+' bill(s) from earlier days still pending – show'))}</button>`}catch(e){return ''}}
-document.addEventListener('click',e=>{if(e.target.closest('[data-billrem]')){billF='pend';renderList();try{scrollTo(0,0)}catch(e){}}},true);
+document.addEventListener('click',e=>{if(e.target.closest('[data-billrem]')){billF='pend';{const P=oldPending();const mn=P.length?Math.min(...P.map(j=>j.date||Date.now())):Date.now();lsP='custom';$('#lsF').value=ymd(new Date(mn));$('#lsT').value=ymd(new Date())}renderList();try{scrollTo(0,0)}catch(e){}}},true);
 function billRemind(){try{if(!can('bill'))return;const L=oldPending();if(!L.length)return;const k=ymd(new Date());let last='';try{last=localStorage.getItem('vmjc_billRem')||''}catch(e){}if(last===k)return;
  try{localStorage.setItem('vmjc_billRem',k)}catch(e){}const g=lang==='gu';const days=[...new Set(L.map(j=>fmtDay(new Date(j.date)).replace(/^\w+, /,'')))].slice(0,3).join(', ');
  dlg(g?('⏰ યાદ અપાવું: પહેલાંના દિવસોના '+L.length+' બિલ બનાવવાના બાકી છે ('+days+')'):('⏰ Reminder: '+L.length+' bill(s) from earlier days are still pending ('+days+')'),[[g?'📋 બાકી બિલ બતાવો':'📋 Show pending bills','nav',()=>{billF='pend';show('list');renderList()}]])}catch(e){}}
@@ -1181,7 +1205,7 @@ function buildPrint(){$('#print').innerHTML=`<h2 style="margin:0;color:#282972">
 
 let lsMode='saved';
 function renderDrafts(){const q=$('#srch').value.toUpperCase().replace(/\s/g,'');const L=drafts.filter(j=>shOk(j)).filter(j=>!q||(j.plate+j.name+j.mob+(j.brand||'')+j.model).toUpperCase().replace(/\s/g,'').includes(q));
- $('#jlist').innerHTML=L.length?L.map(j=>`<div class="jc dr${j.wdone?' wd':''}" data-did="${esc(j.id)}">${j.photo?`<img src="${esc(j.photo)}" alt="">`:'<span class="ph"></span>'}<span><span class="pl">${esc(fmtPlate(j.plate||'—'))}</span><small class="carb">${esc([j.brand,j.model].filter(Boolean).join(' · '))}</small><small>📝 ${esc(fmtD(j.upd||j.date))}${(j.items||[]).filter(i=>+i.q).length?' · '+(j.items||[]).filter(i=>+i.q).length+' '+(lang==='gu'?'સર્વિસ':'services'):''}${j.by?' · ✍ '+esc(shortOf(j.by,j.byn)):''}</small>${j.notes?`<small class="nt">📝 ${esc(String(j.notes).replace(/\s+/g,' ').slice(0,70))}</small>`:''}<span class="drb"><span class="rvbtn2" data-drv="${esc(j.id)}" role="button">📋 ${esc(lang==='gu'?'રિવ્યૂ':'Review')}</span><span class="wdb${j.wdone?' on':''}" data-wd="${esc(j.id)}" role="button">${j.wdone?esc(lang==='gu'?'✅ કામ પૂરું થયું':'✅ Work finished')+(j.wdBy?' · '+esc(j.wdBy):''):esc(lang==='gu'?'⬜ કામ પૂરું થયું?':'⬜ Work finished?')}</span></span></span>${can('ddel')?`<button class="dx" data-dx="${esc(j.id)}" aria-label="Delete draft">🗑</button>`:''}</div>`).join(''):emptyMsg(q,lang==='gu'?'કોઈ ડ્રાફ્ટ નથી':'No drafts',!drLoaded&&!!DB)}
+ $('#jlist').innerHTML=L.length?L.map(j=>`<div class="jc dr${j.wdone?' wd':''}" data-did="${esc(j.id)}">${j.photo?`<img src="${esc(j.photo)}" alt="">`:'<span class="ph"></span>'}<span><span class="pl">${esc(fmtPlate(j.plate||'—'))}</span><small class="carb">${esc([j.brand,j.model].filter(Boolean).join(' · '))}</small><small>📝 ${esc(fmtD(j.upd||j.date))}${(j.items||[]).filter(i=>+i.q).length?' · '+(j.items||[]).filter(i=>+i.q).length+' '+(lang==='gu'?'સર્વિસ':'services'):''}${j.by?' · ✍ '+esc(shortOf(j.by,j.byn)):''}</small>${j.notes?`<small class="nt">📝 ${esc(String(j.notes).replace(/\s+/g,' ').slice(0,70))}</small>`:''}${(j.items||[]).some(x=>+x.q>0)?`<span class="drb"><span class="rvbtn2" data-drv="${esc(j.id)}" role="button">📋 ${esc(lang==='gu'?'રિવ્યૂ':'Review')}</span><span class="wdb${j.wdone?' on':''}" data-wd="${esc(j.id)}" role="button">${j.wdone?esc(lang==='gu'?'✅ કામ પૂરું થયું':'✅ Work finished')+(j.wdBy?' · '+esc(j.wdBy):''):esc(lang==='gu'?'⬜ કામ પૂરું થયું?':'⬜ Work finished?')}</span></span>`:''}</span>${can('ddel')?`<button class="dx" data-dx="${esc(j.id)}" aria-label="Delete draft">🗑</button>`:''}</div>`).join(''):emptyMsg(q,lang==='gu'?'કોઈ ડ્રાફ્ટ નથી':'No drafts',!drLoaded&&!!DB)}
 /* draft review: what was done, change qty, remove a service (asks first), or open the draft to add more */
 let drvId=null;
 function drvOpen(id){drvId=id;let el=document.getElementById('drv');if(!el){el=document.createElement('div');el.id='drv';el.className='rv';document.body.appendChild(el);el.onclick=drvClick}drvDraw()}
@@ -1195,7 +1219,7 @@ function drvDraw(){const el=document.getElementById('drv'),d=drafts.find(x=>x.id
  <div class="rvh">${esc(g?'સર્વિસ':'Services')} (${its.length})</div><div class="rvl">${list}</div>${d.notes?`<div class="rvh">${esc(g?'નોંધ':'Note')}</div><p class="rvnote">${esc(d.notes)}</p>`:''}
  <button type="button" class="rvmic" data-dact="note">🎤 ${esc(g?'નોંધ બોલો':'Speak the note')}</button>
  <div class="rvbtn"><button type="button" class="ghost" data-dact="add">➕ ${esc(g?'સર્વિસ ઉમેરો':'Add service')}</button><button type="button" class="pri" data-dact="ok">✅ ${esc(g?'બરાબર છે':'All correct')}</button></div></div>`}
-function drvSave(d){d.upd=Date.now();const m=ME||window.__jcMe;if(m){d.by=m;d.byn=myShort()}dbPut(d);try{pdSet(d.id,d)}catch(e){}try{ls.set('vmjc_drafts',drafts)}catch(e){}drvDraw()}
+function drvSave(d){try{stampItems(d.items,d.date)}catch(e){}d.upd=Date.now();const m=ME||window.__jcMe;if(m){d.by=m;d.byn=myShort()}dbPut(d);try{pdSet(d.id,d)}catch(e){}try{ls.set('vmjc_drafts',drafts)}catch(e){}drvDraw()}
 function drvClick(e){if(e.target.id==='drv'){drvClose();return}const d=drafts.find(x=>x.id===drvId);if(!d)return;const g=lang==='gu';if(d.wdone&&!can('edit')&&!e.target.closest('[data-dact="ok"]')){if(e.target.closest('button'))toast(g?'✅ કામ પૂરું થયું – હવે બદલી શકાય નહીં':'✅ Work finished – can not be changed now');return}
  const q=e.target.closest('[data-dq]');if(q){const it=d.items[+q.dataset.dq];if(!it)return;const nv=(+it.q||0)+(+q.dataset.d);if(nv<1){toast(g?'હટાવવા માટે ✕ દબાવો':'Tap ✕ to remove');return}it.q=nv;if(Array.isArray(it.dot))it.dot=it.dot.slice(0,nv);drvSave(d);return}
  const x=e.target.closest('[data-dx2]');if(x){const k=+x.dataset.dx2,it=d.items[k];if(!it)return;dlg((g?'આ સર્વિસ હટાવવી? ':'Remove this service? ')+itemView(it).t,[[g?'🗑 હા, હટાવો':'🗑 Yes, remove','nav',()=>{d.items.splice(k,1);drvSave(d);toast(g?'સર્વિસ હટાવી':'Service removed')}]]);return}
@@ -1215,8 +1239,10 @@ function emptyMsg(q,none,loading){const g=lang==='gu';if(q)return `<div class="n
 setInterval(()=>{try{if(view==='list'&&lsMode==='draft'&&!drLoaded)renderList()}catch(e){}},3000);
 document.addEventListener('click',e=>{if(e.target.closest('[data-clrq]')){$('#srch').value='';renderList()}},true);
 const jobOrd=(a,b)=>(+b.no||0)-(+a.no||0)||(b.date||0)-(a.date||0); // newest saved job card (highest JC number) first
-function renderList(){$('#shL').innerHTML=shopBar('shLb',shView());$('#drN').textContent=drafts.filter(d=>shOk(d)).length;{const bf=document.getElementById('bfil');if(bf)bf.classList.toggle('hide',lsMode==='draft')}if(lsMode==='draft'){renderDrafts();return}const q=$('#srch').value.toUpperCase().replace(/\s/g,'');const L0=jobs.filter(j=>shOk(j)).filter(j=>!q||(j.plate+j.name+j.mob+(j.brand||'')+j.model).toUpperCase().replace(/\s/g,'').includes(q)).sort(shView()==='all'?((a,b)=>(b.date||0)-(a.date||0)):jobOrd);const L=L0.filter(j=>billF==='all'||(billF==='done'?!!j.billed:!j.billed));bfilSync(L0);
- let lastDay='';const dLeft={};L.forEach(j=>{const k=ymd(new Date(j.date||0));dLeft[k]=(dLeft[k]||0)+1});$('#jlist').innerHTML=(billRemStrip())+(L.length?L.map((j,ix)=>{const dk=ymd(new Date(j.date||0));const srn=dLeft[dk]--;const sep=dk!==lastDay?`<div class="dsep">${esc(fmtDay(new Date(j.date||0)))}</div>`:'';lastDay=dk;return sep+`<button class="jc${j.billed?' billed':''}" data-id="${esc(j.id)}"><span class="srno">${srn}</span>${j.photo?`<img src="${esc(j.photo)}" alt="">`:'<span class="ph"></span>'}
+function renderList(){$('#shL').innerHTML=shopBar('shLb',shView());$('#drN').textContent=drafts.filter(d=>shOk(d)).length;{const bf=document.getElementById('bfil');if(bf)bf.classList.toggle('hide',lsMode==='draft')}if(lsMode==='draft'){renderDrafts();return}const q=$('#srch').value.toUpperCase().replace(/\s/g,'');const L0=jobs.filter(j=>shOk(j)).filter(j=>!q||(j.plate+j.name+j.mob+(j.brand||'')+j.model).toUpperCase().replace(/\s/g,'').includes(q)).sort(shView()==='all'?((a,b)=>(b.date||0)-(a.date||0)):jobOrd);const D0=drafts.filter(d=>shOk(d)).filter(j=>!q||(String(j.plate||'')+(j.name||'')+(j.mob||'')+(j.brand||'')+(j.model||'')).toUpperCase().replace(/\s/g,'').includes(q)).map(d=>Object.assign({},d,{_dr:1,date:d.date||d.upd||0}));
+ const dK=j=>ymd(new Date(j.date||0));const ALL=[...L0,...D0].sort((a,b)=>(dK(a)<dK(b)?1:dK(a)>dK(b)?-1:0)||(b._dr?1:0)-(a._dr?1:0)||(+b.no||0)-(+a.no||0)||(b.date||0)-(a.date||0)); /* same order in All / Pending / Billed: day, then JC number */lsBar();if(!q){const [ra,rb]=lsRange();for(let x=ALL.length-1;x>=0;x--){const d0=ALL[x].date||0;if(d0<ra||d0>rb)ALL.splice(x,1)}}const L0r=ALL.filter(j=>!j._dr),nDr=ALL.length-L0r.length;const L=billF==='all'?ALL:billF==='done'?ALL.filter(j=>!j._dr&&j.billed):ALL.filter(j=>j._dr||!j.billed);bfilSync(L0r,nDr);
+ const dayC={};ALL.forEach(j=>{const k=ymd(new Date(j.date||0));const c=dayC[k]||(dayC[k]={t:0,b:0});c.t++;if(!j._dr&&j.billed)c.b++});const g2=lang==='gu';const tdc=dayC[ymd(new Date())]||{t:0,b:0};const todayStrip=`<div class="tdstrip"><b>${esc(g2?'આજે':'Today')}</b><span>${tdc.t} ${esc(g2?'ગાડી':'cars')}</span><span>✅ ${tdc.b} ${esc(g2?'બિલ બન્યું':'billed')}</span><span>⬜ ${tdc.t-tdc.b} ${esc(g2?'બાકી':'pending')}</span></div>`;
+ let lastDay='';const dLeft={};L.forEach(j=>{const k=ymd(new Date(j.date||0));dLeft[k]=(dLeft[k]||0)+1});$('#jlist').innerHTML=(billRemStrip())+(L.length?L.map((j,ix)=>{const dk=ymd(new Date(j.date||0));const srn=dLeft[dk]--;const dc=dayC[dk]||{t:0,b:0};const sep=dk!==lastDay?`<div class="dsep">${esc(fmtDay(new Date(j.date||0)))}<small class="dcnt">${dc.t} ${esc(g2?'ગાડી':'cars')} · ✅ ${dc.b} · ⬜ ${dc.t-dc.b}</small></div>`:'';lastDay=dk;if(j._dr)return sep+`<div class="jc dr${j.wdone?' wd':''}" data-did="${esc(j.id)}"><span class="srno">${srn}</span>${j.photo?`<img src="${esc(j.photo)}" alt="">`:'<span class="ph"></span>'}<span><span class="pl">${esc(fmtPlate(j.plate||'—'))}</span><small class="carb">${esc([j.brand,j.model].filter(Boolean).join(' · '))}</small><small><b class="drtag">📝 ${esc(g2?'ડ્રાફ્ટ':'Draft')}</b> ${esc(fmtD(j.upd||j.date))}${j.wdone?' · ✅ '+esc(g2?'કામ પૂરું':'work finished'):''}</small>${j.notes?`<small class="nt">📝 ${esc(String(j.notes).replace(/\s+/g,' ').slice(0,70))}</small>`:''}</span><span class="r"><span class="bilb">⬜<small>${esc(g2?'બિલ બાકી':'Bill pending')}</small></span></span></div>`;return sep+`<button class="jc${j.billed?' billed':''}" data-id="${esc(j.id)}"><span class="srno">${srn}</span>${j.photo?`<img src="${esc(j.photo)}" alt="">`:'<span class="ph"></span>'}
  <span><span class="pl">${esc(fmtPlate(j.plate))}</span><small>${j.brand||j.model?`<b class="carb">${esc([j.brand,j.model].filter(Boolean).join(' · '))}</b>`:''}${j.name?(j.brand||j.model?' · ':'')+esc(j.name):''}</small><small>${shV==='all'||shopOf(j)!==myShop()?`<b class="shtag ${shopOf(j)}">${esc(SHOPS[shopOf(j)])}</b> `:''}${esc(jcL(j))} · ${esc(fmtD(j.date))}${esc(whoLine(j))}</small>${j.notes?`<small class="nt">📝 ${esc(String(j.notes).replace(/\s+/g,' ').slice(0,70))}</small>`:''}</span>
  <span class="r"><span class="bilb${j.billed?' on':''}" data-bill="${esc(j.id)}" role="button">${j.billed?'✅':'⬜'}<small>${esc(lang==='gu'?(j.billed?'બિલ બન્યું':'બિલ બાકી'):(j.billed?'Billed':'Bill pending'))}</small></span></span></button>`}).join(''):emptyMsg(q,t('none'),false))}
 $('#srch').oninput=renderList;
@@ -1236,7 +1262,9 @@ function svDedup(){const seen={};let ch=false;for(let i=0;i<svcs.length;i++){con
   if(!a.g&&s.g)a.g=s.g;if(!+a.c&&+s.c)a.c=s.c;svcs.splice(i,1);i--;ch=true}
  if(ch){if(svOpen>=svcs.length)svOpen=-1;svSave()}return ch}
 function svSum(s){const gu=lang==='gu';const subs=(s.o||[]).filter(o=>String(o).trim());if(subs.length)return subs.map((o,k)=>esc(o)+(+((s.oc||[])[s.o.indexOf(o)])?' ₹'+fmtM(+s.oc[s.o.indexOf(o)]):'')).join(' · ');return +s.c?'₹'+fmtM(+s.c):esc(gu?'કમિશન ₹0':'Commission ₹0')}
-function renderSvcs(){const gu=lang==='gu';svDedup();$('#svlist').innerHTML=svcs.map((s,i)=>{const subs=s.o||[];const gn=s.g||GUN[s.n]||'';if(i!==svOpen)return `<button type="button" class="svrow hc" style="--h:${hueOf(i)}" data-a="openS" data-i="${i}"><span class="svno">${i+1}</span><span class="svnm"><b>${esc(s.n||'—')}${gn?`<small>${esc(gn)}</small>`:''}</b><em>${svSum(s)}</em></span><span class="svmv"><span data-mv="-1" data-i="${i}" class="${i?'':'off'}">▲</span><span data-mv="1" data-i="${i}" class="${i<svcs.length-1?'':'off'}">▼</span></span><span class="sved">✏️</span></button>`;return `<div class="svw hc open" style="--h:${hueOf(i)}"><button type="button" class="svdone" data-a="closeS" data-i="${i}">✓ ${esc(gu?'બરાબર – બંધ કરો':'Done – close')}</button>
+let svQ='';
+const svHit=s=>{const q=svQ.toLowerCase().trim();if(!q)return true;const hay=[s.n,s.g||GUN[s.n]||'',...(s.o||[]),KW[s.n]||''].join(' ').toLowerCase();return q.split(/\s+/).every(w=>hay.includes(w))};
+function renderSvcs(){const gu=lang==='gu';svDedup();try{$('#svS').placeholder=gu?'🔍 સર્વિસ શોધો… (alignment, balance, valve)':'🔍 Search service… (alignment, balance, valve)'}catch(e){}const shown=svcs.filter((s,i)=>i===svOpen||svHit(s)).length;$('#svlist').innerHTML=(shown?'':`<p class="none">${esc(gu?'આ નામની સર્વિસ નથી':'No service with this name')}</p>`)+svcs.map((s,i)=>{if(i!==svOpen&&!svHit(s))return '';const subs=s.o||[];const gn=s.g||GUN[s.n]||'';if(i!==svOpen)return `<button type="button" class="svrow hc" style="--h:${hueOf(i)}" data-a="openS" data-i="${i}"><span class="svno">${i+1}</span><span class="svnm"><b>${esc(s.n||'—')}${gn?`<small>${esc(gn)}</small>`:''}</b><em>${svSum(s)}</em></span><span class="svmv"><span data-mv="-1" data-i="${i}" class="${i?'':'off'}">▲</span><span data-mv="1" data-i="${i}" class="${i<svcs.length-1?'':'off'}">▼</span></span><span class="sved">✏️</span></button>`;return `<div class="svw hc open" style="--h:${hueOf(i)}"><button type="button" class="svdone" data-a="closeS" data-i="${i}">✓ ${esc(gu?'બરાબર – બંધ કરો':'Done – close')}</button>
 <div class="sv"><input data-i="${i}" data-k="n" value="${esc(s.n)}" aria-label="Service"><button class="del" data-a="delS" data-i="${i}" aria-label="Delete service">×</button></div>
 <input class="gun" data-i="${i}" data-k="g" value="${esc(s.g||'')}" placeholder="${esc(GUN[s.n]?GUN[s.n]:'ગુજરાતી નામ (Gujarati name)')}" aria-label="Gujarati name">
 ${subs.length?'':`<label class="cm"><span>${esc(t('cmPer'))}</span><span class="cmi">₹<input data-i="${i}" data-k="c" inputmode="decimal" value="${+s.c||''}" placeholder="0"></span></label>`}
@@ -1260,6 +1288,7 @@ $('#svlist').onclick=e=>{const mv=e.target.closest('[data-mv]');if(mv){e.stopPro
  if(b.dataset.a==='delS'){dlg((lang==='gu'?'આ સર્વિસ કાઢી નાખવી? ':'Delete this service? ')+(s.n||''),[[t('yes'),'nav',()=>{svcs.splice(i,1);svOpen=-1;svSave();renderSvcs()}]]);return}
  if(b.dataset.a==='delO'){const j=+b.dataset.j;dlg((lang==='gu'?'આ પેટા સર્વિસ કાઢી નાખવી? ':'Delete this sub-service? ')+(s.n+' '+((s.o||[])[j]||'')),[[t('yes'),'nav',()=>{s.o=(s.o||[]).slice();s.oc=(s.oc||[]).slice();s.o.splice(j,1);if(s.oc.length>j)s.oc.splice(j,1);if(!s.o.length){delete s.o;delete s.oc;delete s.one}else if(s.o.length<2)delete s.one;svSave();renderSvcs()}]]);return}
  if(b.dataset.a==='addO'){s.o=(s.o||[]).slice();s.oc=(s.oc||[]).slice();while(s.oc.length<s.o.length)s.oc.push(0);s.o.push('');s.oc.push(0);renderSvcs();const L=$('#svlist .svw.open').querySelectorAll('[data-k=on]');if(L.length)L[L.length-1].focus();return}};
+$('#svS').addEventListener('input',e=>{svQ=e.target.value;svOpen=-1;renderSvcs()});
 $('#nsAdd').onclick=()=>{const n=$('#nsN').value.trim();if(!n)return;const j=svcs.findIndex(x=>svKey(x.n)===svKey(n));if(j>=0){toast((lang==='gu'?'⚠️ આ સર્વિસ પહેલેથી છે – ખોલી: ':'⚠️ Already in the list – opened: ')+svcs[j].n);$('#nsN').value='';svOpen=j;renderSvcs();const w=$('#svlist .svw.open');if(w)w.scrollIntoView({block:'start'});return}svcs.push({n,r:0});ls.set('vmjc_svcs3',svcs);putMeta();$('#nsN').value='';svOpen=svcs.length-1;renderSvcs()};
 
 function renderAll(){if(view==='new')renderItems();if(view==='list')renderList();if(view==='svc')renderSvcs();if(view==='rep')renderRep()}
@@ -1381,21 +1410,35 @@ let shRv=null;const shRep=()=>(!isOwnr()&&!can('oth'))?myShop():(shRv||(isOwnr()
 function renderRep(){const [s,e,a,b]=repRange();$('#shR').innerHTML=shopBar('shRb',shRep());
  $$('#repP button').forEach(x=>x.classList.toggle('on',x.dataset.p===repP));$('#repC').classList.toggle('hide',repP!=='custom');
  const lbl=ymd(a)===ymd(b)?fmtDay(a):fmtDay(a)+' – '+fmtDay(b);$('#repLbl').textContent=lbl;
- const J=jobs.filter(j=>j&&j.date>=s&&j.date<=e&&shOk(j,shRep()));const tot={},days=new Map();let items=0,com=0;
+ const J=repJobs(s,e,shRep());const tot={},days=new Map();let items=0,com=0;
  J.forEach(j=>{const k=ymd(new Date(j.date));if(!days.has(k))days.set(k,{cars:0,s:{},c:0});const D=days.get(k);D.cars++;
   (j.items||[]).forEach(it=>{const q=+it.q||0;if(!q)return;const nn=repNm(it.n);tot[nn]=(tot[nn]||0)+q;D.s[nn]=(D.s[nn]||0)+q;items+=q;const cc=q*cOw(it.n);com+=cc;D.c+=cc})});
  const T2=Object.entries(tot).sort(svOrd),mx=T2.length?Math.max(...T2.map(x=>x[1])):1;
  const DL=[...days].sort((x,y)=>x[0]<y[0]?1:-1);
- let h=(shRep()==='all'?`<p class="shsum">🔧 Virat Motors: <b>${J.filter(j=>shopOf(j)==='vm').length}</b> &nbsp;·&nbsp; 🛞 Virat Tyres: <b>${J.filter(j=>shopOf(j)==='vt').length}</b> ${esc(t('rCars'))}</p>`:'')+`<div class="rk"><div><b>${J.length}</b><span>${esc(t('rCars'))}</span></div><div><b>${items}</b><span>${esc(t('rItems'))}</span></div></div><div class="rcm"><span>${esc(t('rCom'))}</span><b>₹${fmtM(com)}</b></div>`;
+ let h=(shRep()==='all'?`<p class="shsum">🔧 Virat Motors: <b>${nCars(J.filter(j=>shopOf(j)==='vm'))}</b> &nbsp;·&nbsp; 🛞 Virat Tyres: <b>${nCars(J.filter(j=>shopOf(j)==='vt'))}</b> ${esc(t('rCars'))}</p>`:'')+(()=>{const g=lang==='gu',KW=[[/alignment/i,'Alignment','અલાઇનમેન્ટ',1],[/balance/i,'Balance','બેલેન્સ',2],[/side\s*change/i,'Side change','સાઇડ ચેન્જ',5]],C=new Map();let tot=0;
+ J.forEach(j=>(j.items||[]).forEach(it=>{if(!(+it.q>0))return;const n=String(it.n||'');if(/weight/i.test(n))return;let k,en,gu;const kw=KW.find(x=>x[0].test(n));if(kw){k=kw[1];en=kw[1];gu=kw[2]}else if(isNT(n)){k=NT;en=NT;gu=''}else{const sv=svcs.find(x=>x&&(n===x.n||n.startsWith(x.n+' ')));en=sv?sv.n:n;k=en;gu=sv&&sv.g||''}if(!C.has(k))C.set(k,{en,gu,n:0,r:kw?kw[3]:itemRank(en)});C.get(k).n++;tot++}));
+ const L=[...C.values()].sort((a,b)=>a.r-b.r||b.n-a.n);
+ return `<div class="rst"><div class="rsT"><b>${tot}</b><span>${g?'કુલ સર્વિસ':'Total services'}</span></div>`+L.map(x=>`<div><b>${x.n}</b><span>${esc(x.en)}</span>${g&&x.gu?`<small>${esc(x.gu)}</small>`:''}</div>`).join('')+'</div>'})()+`<div class="rcm"><span>${esc(t('rCom'))}</span><b>₹${fmtM(com)}</b></div>`;
  if(!J.length)h+=`<p class="none">${esc(t('rNone'))}</p>`;
  else{const isNT=n=>String(n).startsWith(NT+' – ');const NG=ntGroup(T2);const ntQ=T2.filter(([n])=>isNT(n)).reduce((a,[,q])=>a+q,0);let T3=T2.filter(([n])=>!isNT(n));if(ntQ)T3.push([NT,ntQ,1]);T3.sort(svOrd);const mx3=T3.length?Math.max(...T3.map(x=>x[1])):1;
   h+=`<h3>${esc(t('rBySvc'))}</h3>`+(T3.map(([n,q,nt])=>nt?`<div class="rb ntrow" data-nt="1"><i style="width:${Math.max(4,q/mx3*100)}%"></i><span>🛞 ${esc(t('ntName'))}<span class="ntar">${ntOpen?'▲':'▼'}</span></span><span class="rq">${q}${cOw(NT)?`<small> · ₹${fmtM(q*cOw(NT))}</small>`:''}</span></div>`+(ntOpen?`<div class="ntd">`+NG.map(([b,g])=>`<div class="ntb"><span>${esc(b)}</span><span>${g.t}</span></div>`+g.L.map(([z,p,qq])=>`<div class="ntl"><span>${esc(z)}<small>${esc(p)}</small></span><b>${qq}</b></div>`).join('')).join('')+`</div>`:''):`<div class="rb"><i style="width:${Math.max(4,q/mx3*100)}%"></i><span>${esc(n)}</span><span class="rq">${q}${cOw(n)?`<small> · ₹${fmtM(q*cOw(n))}</small>`:''}</span></div>`).join('')||'');
   h+=`<h3>${esc(t('rByDay'))}</h3>`+DL.map(([k,D])=>`<div class="rd"><div class="rdh"><b>${esc(fmtDay(pd(k)))}</b><span>${D.cars} ${esc(t('rCars'))}${D.c?' · ₹'+fmtM(D.c):''}</span></div>${Object.entries(D.s).sort(svOrd).map(([n,q])=>`<div class="rl"><span>${esc(n)}</span><b>${q}</b></div>`).join('')}</div>`).join('')}
  $('#repOut').innerHTML=h;$('#repOut').onclick=e=>{if(e.target.closest('[data-nt]')){ntOpen=!ntOpen;renderRep()}};
- const L=['*VIRAT MOTORS — Service Report*',lbl,'Cars: '+J.length+' · Total qty: '+items,...(can('com')?['*Commission: ₹'+fmtM(com)+'*']:[]),''];T2.forEach(([n,q])=>L.push(n+' × '+q+(cOw(n)?' = ₹'+fmtM(q*cOw(n)):'')));
+ const L=['*VIRAT MOTORS — Service Report*',lbl,'Cars: '+nCars(J)+' · Total qty: '+items,...(can('com')?['*Commission: ₹'+fmtM(com)+'*']:[]),''];T2.forEach(([n,q])=>L.push(n+' × '+q+(cOw(n)?' = ₹'+fmtM(q*cOw(n)):'')));
  {const NG=ntGroup(T2);if(NG.length){L.push('','*🛞 NEW TYRES SOLD*');NG.forEach(([b,g])=>{L.push('*'+b+'* ('+g.t+')');g.L.forEach(([z,p,qq])=>L.push('  '+z+' '+p+' × '+qq))})}}
  if(DL.length>1){L.push('');DL.forEach(([k,D])=>{L.push('*'+fmtDay(pd(k))+'* ('+D.cars+' cars'+(D.c?' · ₹'+fmtM(D.c):'')+')');Object.entries(D.s).forEach(([n,q])=>L.push('  '+n+' × '+q))})}
  repText=L.join('\n')}
+/* report tabs: 📊 Report | 💰 Commission (service × rate = amount, and the total) */
+let repTab='rep';const renderRep0=renderRep;
+renderRep=function(){const tb=document.getElementById('repTab');const g=lang==='gu';if(!can('com'))repTab='rep';
+ if(tb)tb.innerHTML=can('com')?`<div class="shb rtab"><button type="button" data-rt="rep" class="${repTab==='rep'?'on':''}">📊 ${esc(g?'રિપોર્ટ':'Report')}</button><button type="button" data-rt="com" class="${repTab==='com'?'on':''}">💰 ${esc(g?'કમિશન':'Commission')}</button></div>`:'';
+ renderRep0();if(repTab!=='com')return;
+ const [s0,e0]=repRange();const J=repJobs(s0,e0,shRep());const M=new Map();let tot=0;
+ J.forEach(j=>(j.items||[]).forEach(it=>{const q=+it.q||0;if(!q)return;const r=cOf(it.n)||0;if(!r)return;const nm=isNT(it.n)?NT:repNm(it.n);const k=nm+'|'+r;const o=M.get(k)||{n:nm,r,q:0};o.q+=q;M.set(k,o);tot+=q*r}));
+ const R2=[...M.values()].sort((a,b)=>svOrd([a.n,a.q],[b.n,b.q])||b.r-a.r);
+ $('#repOut').innerHTML=`<div class="cmt">${R2.length?R2.map(o=>`<div class="cmr"><span>${esc(o.n)}</span><b>${o.q} × ₹${fmtM(o.r)}</b><b class="cma">₹${fmtM(o.q*o.r)}</b></div>`).join(''):`<p class="none">${esc(g?'આ દિવસોમાં કમિશનવાળી કોઈ સર્વિસ નથી':'No service with commission in these dates')}</p>`}<div class="cmtot"><span>${esc(g?'કુલ કમિશન':'Total commission')}</span><b>₹${fmtM(tot)}</b></div></div>`;
+ repText=['*💰 Commission*',$('#repLbl').textContent,'',...R2.map(o=>o.n+'  '+o.q+' × ₹'+fmtM(o.r)+' = ₹'+fmtM(o.q*o.r)),'','*Total: ₹'+fmtM(tot)+'*'].join('\n')};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;repTab=b.dataset.rt;renderRep()});
 $('#repP').onclick=e=>{const b=e.target.closest('button');if(!b)return;repP=b.dataset.p;if(repP==='custom'){const td=ymd(new Date());if(!$('#repF').value)$('#repF').value=td;if(!$('#repT').value)$('#repT').value=td}renderRep()};
 $('#repF').onchange=renderRep;$('#repT').onchange=renderRep;
 $('#repCopy').onclick=async()=>{try{await navigator.clipboard.writeText(repText);toast(t('copied'))}catch(e){toast('✗')}};
@@ -1592,7 +1635,7 @@ body.billmode #v-new>*:not(#billV):not(#modeBn):not(style){display:none!importan
 .bilb small{display:block!important;font-size:11px!important;font-weight:800!important;color:#9a5b00!important;margin-top:3px}
 .bilb.on{border-color:#2e9e5b;background:#e7f7ee}.bilb.on small{color:#1f7a44!important}
 .jc.billed{background:#eef9f2;border:1.5px solid #bfe6cf}
-.bfil{display:flex;gap:6px;margin:0 0 10px}.bfil button{flex:1;min-height:40px;padding:4px 6px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--navy);font-weight:700;font-size:14px}
+.bfil{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.bfil button{flex:1}.bfil button{flex:1;min-height:40px;padding:4px 6px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--navy);font-weight:700;font-size:14px}
 .bfil button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .billtg{display:block;width:100%;margin:10px 0;padding:12px;border-radius:14px;border:2px dashed #f0b44c;background:#fff7e6;color:#8a4b00;font-weight:800;font-size:17px;text-align:center}
 .billtg small{display:block;font-weight:600;font-size:13px;color:#1f7a44;margin-top:2px}
