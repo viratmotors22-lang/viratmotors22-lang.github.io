@@ -19,7 +19,7 @@ const GH={o:'viratmotors22-lang',r:'viratmotors22-lang.github.io',self:'Virat Mo
 async function ghLatest(force){let c=null;try{c=JSON.parse(localStorage.getItem(GH.k)||'null')}catch(e){}
  if(c&&c.n&&!force&&Date.now()-c.t<15*60e3)return c.n;
  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),8000);const api='https://api.github.com/repos/'+GH.o+'/'+GH.r;
- const ok=f=>/\.html$/i.test(f)&&f!==GH.self&&f.indexOf('/')<0;
+ const ok=f=>/\.html$/i.test(f)&&!/^Virat Motors Job Card( \(\d+\))?\.html$/i.test(f)&&f.indexOf('/')<0; // never pick the opener itself (or a renamed copy of it)
  try{const L=await (await fetch(api+'/commits?per_page=6',{signal:ctl.signal,cache:'no-store'})).json();
   if(Array.isArray(L))for(const x of L.slice(0,4)){const d=await (await fetch(x.url,{signal:ctl.signal})).json();const f=(d.files||[]).find(f=>ok(f.filename)&&f.status!=='removed');
    if(f){const h=await fetch('/'+encodeURIComponent(f.filename),{method:'HEAD',cache:'no-store',signal:ctl.signal}).catch(()=>null);if(h&&h.ok){c={n:f.filename,t:Date.now()};try{localStorage.setItem(GH.k,JSON.stringify(c))}catch(e){}clearTimeout(to);return c.n}}}
@@ -27,8 +27,8 @@ async function ghLatest(force){let c=null;try{c=JSON.parse(localStorage.getItem(
   if(Array.isArray(T)){const num=n=>{const m=n.match(/\((\d+)\)\.html$/i);return m?+m[1]:0};const C=T.map(x=>x.name).filter(ok).sort((a,b)=>num(b)-num(a));if(C.length){c={n:C[0],t:Date.now()};try{localStorage.setItem(GH.k,JSON.stringify(c))}catch(e){}clearTimeout(to);return c.n}}
  }catch(e){}clearTimeout(to);return c&&c.n?c.n:null}
 const ghUrl=n=>'/'+encodeURIComponent(n);
-(async function(){const m=document.getElementById('m');let n=await ghLatest(false);
+(async function(){const m=document.getElementById('m');let n=await ghLatest(true);
  if(!n)n=await ghLatest(true);
- if(n){location.replace(ghUrl(n)+location.search);return}
+ if(n){location.replace(ghUrl(n)+'?t='+Date.now());return} // ?t= : always the fresh file, never an old cached copy
  m.textContent='એપની ફાઇલ મળી નહીં. GitHub પર એપની ફાઇલ અપલોડ કરો. / App file not found – upload the app file to GitHub.'})();
 </script></body></html>
