@@ -1742,7 +1742,7 @@ function toggleBill(id){const j=jobs.find(x=>x.id===id);if(!j)return;const g=lan
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bill]');if(!b)return;e.preventDefault();e.stopPropagation();toggleBill(b.dataset.bill)},true);
 
 /* ---------- auto update: when a newer file is on GitHub, show a banner; one tap loads it fresh ---------- */
-const __JCBUILD='202612172200';const __JCNUM=39;
+const __JCBUILD='202612172231';const __JCNUM=40;
 const GH={o:'viratmotors22-lang',r:'viratmotors22-lang.github.io',self:'Virat Motors Job Card.html',k:'vmjc_latest2'};
 async function ghLatest(force){let c=null;try{c=JSON.parse(localStorage.getItem(GH.k)||'null')}catch(e){}
  if(c&&c.n&&!force&&Date.now()-c.t<15*60e3)return c.n;
@@ -1763,7 +1763,7 @@ const ghUrl=n=>'/'+encodeURIComponent(n);
  async function chk(){if(shown)return;let best=__JCBUILD,bp='';const b0=await bOf(location.pathname);if(b0>best){best=b0;bp=location.pathname}
   {const nOf=x=>{const m=String(x||'').match(/(?:\(|_)(\d+)\)?\.html$/i);return m?+m[1]:0};let c0=null;try{c0=JSON.parse(localStorage.getItem(GH.k)||'null')}catch(e){}
    const k0=Math.max(__JCNUM,nOf(decodeURIComponent(location.pathname)),nOf(c0&&c0.n),+(localStorage.getItem('vmjc_hiN')||0)||0);
-   if(k0)for(let k=k0+4;k>k0;k--){const p='/'+encodeURIComponent('Virat_Job_Card_App_'+k+'.html');if(decodeURIComponent(p)===decodeURIComponent(location.pathname))continue;const b2=await bOf(p);if(b2&&b2>best){best=b2;bp=p;try{localStorage.setItem('vmjc_hiN',String(k))}catch(e){}break}}
+   if(k0)for(let k=k0+4;k>=Math.max(1,k0);k--){const p='/'+encodeURIComponent('Virat_Job_Card_App_'+k+'.html');if(decodeURIComponent(p)===decodeURIComponent(location.pathname))continue;const b2=await bOf(p);if(b2&&b2>best){best=b2;bp=p;try{localStorage.setItem('vmjc_hiN',String(k))}catch(e){}break}}
    if(!k0||!bp){const kc=nOf(decodeURIComponent(location.pathname));if(kc)try{if(kc>(+(localStorage.getItem('vmjc_hiN')||0)||0))localStorage.setItem('vmjc_hiN',String(kc))}catch(e){}}}
   if(!bp&&Date.now()-lastApi>600e3){lastApi=Date.now();const n=await ghLatest(true);if(n){const p=ghUrl(n);if(decodeURIComponent(p)!==decodeURIComponent(location.pathname)){const b1=await bOf(p);if(b1>best){best=b1;bp=p}}}}
   if(bp){goTo=bp;const safe=(()=>{const d=document.getElementById('dlg');return !d||d.classList.contains('hide')})()&&!editing&&(view!=='new'||(isIntake()&&!drWorth()));if(safe){try{draftSave()}catch(e){}location.replace(goTo+'?v='+best);return}show(best)}}
@@ -2079,10 +2079,7 @@ function renderRep(){const [s,e,a,b]=repRange();$('#shR').innerHTML=shopBar('shR
   (j.items||[]).forEach(it=>{const q=+it.q||0;if(!q)return;const nn=repNm(it.n);tot[nn]=(tot[nn]||0)+q;D.s[nn]=(D.s[nn]||0)+q;items+=q;const cc=q*cOw(it.n);com+=cc;D.c+=cc})});
  const T2=Object.entries(tot).sort(svOrd),mx=T2.length?Math.max(...T2.map(x=>x[1])):1;
  const DL=[...days].sort((x,y)=>x[0]<y[0]?1:-1);
- let h=(shRep()==='all'?`<p class="shsum">🔧 Virat Motors: <b>${nCars(J.filter(j=>shopOf(j)==='vm'))}</b> &nbsp;·&nbsp; 🛞 Virat Tyres: <b>${nCars(J.filter(j=>shopOf(j)==='vt'))}</b> ${esc(t('rCars'))}</p>`:'')+(()=>{const g=lang==='gu',KW=[[/alignment/i,'Alignment','અલાઇનમેન્ટ',1],[/balance/i,'Balance','બેલેન્સ',2],[/side\s*change/i,'Side change','સાઇડ ચેન્જ',5]],C=new Map();let tot=0;
- J.forEach(j=>(j.items||[]).forEach(it=>{if(!(+it.q>0))return;const n=String(it.n||'');if(/weight/i.test(n))return;let k,en,gu;const kw=KW.find(x=>x[0].test(n));if(kw){k=kw[1];en=kw[1];gu=kw[2]}else if(isNT(n)){k=NT;en=NT;gu=''}else{const sv=svcs.find(x=>x&&(n===x.n||n.startsWith(x.n+' ')));en=sv?sv.n:n;gu=sv&&guOf(sv)||'';if(!/new|second/i.test(en)){const b=en.replace(/\b(wheel|tyre|tire|alloy|tubeless|normal|front|rear)\b/ig,' ').replace(/\s+/g,' ').trim();if(b&&b.toLowerCase()!==en.toLowerCase()){if(/^change$/i.test(b)){en='Tyre / Alloy Change';gu='ટાયર / એલોય ચેન્જ'}else{en=b.replace(/\b\w/g,c=>c.toUpperCase());gu=''}}}k=en.toLowerCase()}if(!C.has(k))C.set(k,{en,gu,n:0,r:kw?kw[3]:itemRank(en)});C.get(k).n+=+it.q;tot+=+it.q}));
- const L=[...C.values()].sort((a,b)=>a.r-b.r||b.n-a.n);
- return `<div class="rst"><div class="rsT"><b>${tot}</b><span>${g?'કુલ સર્વિસ':'Total services'}</span></div>`+L.map(x=>`<div><b>${x.n}</b><span>${esc(x.en)}</span>${g&&x.gu?`<small>${esc(x.gu)}</small>`:''}</div>`).join('')+'</div>'})()+`<div class="rcm"><span>${esc(t('rCom'))}</span><b>₹${fmtM(com)}</b></div>`;
+ let h=(shRep()==='all'?`<p class="shsum">🔧 Virat Motors: <b>${nCars(J.filter(j=>shopOf(j)==='vm'))}</b> &nbsp;·&nbsp; 🛞 Virat Tyres: <b>${nCars(J.filter(j=>shopOf(j)==='vt'))}</b> ${esc(t('rCars'))}</p>`:'')+(can('com')?comBlock(J):'');
  if(!J.length)h+=`<p class="none">${esc(t('rNone'))}</p>`;
  else{const isNT=n=>String(n).startsWith(NT+' – ');const NG=ntGroup(T2);const ntQ=T2.filter(([n])=>isNT(n)).reduce((a,[,q])=>a+q,0);let T3=T2.filter(([n])=>!isNT(n));if(ntQ)T3.push([NT,ntQ,1]);T3.sort(svOrd);const mx3=T3.length?Math.max(...T3.map(x=>x[1])):1;
   h+=`<h3>${esc(t('rBySvc'))}</h3>`+(T3.map(([n,q,nt])=>nt?`<div class="rb ntrow" data-nt="1"><i style="width:${Math.max(4,q/mx3*100)}%"></i><span>🛞 ${esc(t('ntName'))}<span class="ntar">${ntOpen?'▲':'▼'}</span></span><span class="rq">${q}${cOw(NT)?`<small> · ₹${fmtM(q*cOw(NT))}</small>`:''}</span></div>`+(ntOpen?`<div class="ntd">`+NG.map(([b,g])=>`<div class="ntb"><span>${esc(b)}</span><span>${g.t}</span></div>`+g.L.map(([z,p,qq])=>`<div class="ntl"><span>${esc(z)}<small>${esc(p)}</small></span><b>${qq}</b></div>`).join('')).join('')+`</div>`:''):`<div class="rb"><i style="width:${Math.max(4,q/mx3*100)}%"></i><span>${esc(n)}</span><span class="rq">${q}${cOw(n)?`<small> · ₹${fmtM(q*cOw(n))}</small>`:''}</span></div>`).join('')||'');
@@ -2092,6 +2089,8 @@ function renderRep(){const [s,e,a,b]=repRange();$('#shR').innerHTML=shopBar('shR
  {const NG=ntGroup(T2);if(NG.length){L.push('','*🛞 NEW TYRES SOLD*');NG.forEach(([b,g])=>{L.push('*'+b+'* ('+g.t+')');g.L.forEach(([z,p,qq])=>L.push('  '+z+' '+p+' × '+qq))})}}
  if(DL.length>1){L.push('');DL.forEach(([k,D])=>{L.push('*'+fmtDay(pd(k))+'* ('+D.cars+' cars'+(D.c?' · ₹'+fmtM(D.c):'')+')');Object.entries(D.s).forEach(([n,q])=>L.push('  '+n+' × '+q))})}
  repText=L.join('\n')}
+function comRows(J){const M=new Map();let tot=0;J.forEach(j=>(j.items||[]).forEach(it=>{const q=+it.q||0;if(!q)return;const r=cOf(it.n)||0;if(!r)return;const nm=isNT(it.n)?NT:repNm(it.n);const k=nm+'|'+r;const o=M.get(k)||{n:nm,r,q:0};o.q+=q;M.set(k,o);tot+=q*r}));return{R:[...M.values()].sort((a,b)=>svOrd([a.n,a.q],[b.n,b.q])||b.r-a.r),tot}}
+function comBlock(J){const g=lang==='gu';const {R,tot}=comRows(J);return `<div class="cmt"><div class="cmh">💰 ${esc(g?'કમિશન':'Commission')}</div>${R.length?R.map(o=>`<div class="cmr"><span>${esc(o.n)}</span><b>${o.q} × ₹${fmtM(o.r)}</b><b class="cma">₹${fmtM(o.q*o.r)}</b></div>`).join(''):`<p class="none">${esc(g?'આ દિવસોમાં કમિશનવાળી કોઈ સર્વિસ નથી':'No service with commission in these dates')}</p>`}<div class="cmtot"><span>${esc(g?'કુલ કમિશન':'Total commission')}</span><b>₹${fmtM(tot)}</b></div></div>`}
 /* report tabs: 📊 Report | 💰 Commission (service × rate = amount, and the total) */
 let repTab='rep';const renderRep0=renderRep;
 renderRep=function(){const tb=document.getElementById('repTab');const g=lang==='gu';if(!can('com'))repTab='rep';
@@ -2387,6 +2386,7 @@ button.bqin.qn{min-width:48px;min-height:40px;font-weight:800;font-size:17px;bac
 .pynew b{color:#c62828;font-size:21px}.pynew.ok b{color:#0a7d3e}.pyl{color:#0a7d3e}.pycash{background:#eefaf2;border:2px solid #0a7d3e;color:#0a7d3e;border-radius:12px;padding:10px;font-weight:900;text-align:center}
 .rbtn{flex-wrap:wrap}.rbtn .rpay{background:#0a7d3e!important;color:#fff!important;flex-basis:100%!important}.rbtn .rset{background:#c62828!important;color:#fff!important}
 .debpd{margin:14px 0 6px;font-weight:800;color:#0a7d3e}.rcard.paid{border-left-color:#0a7d3e!important;background:#eefaf2!important;opacity:.95}.rcard.paid .ramt{color:#0a7d3e!important}
+.cmh{font-weight:900;color:#282972;font-size:18px;margin:2px 0 6px}
 .qpop{place-items:center;z-index:45}.qpop>div{max-width:420px}.qpt{font-size:19px;font-weight:800!important;color:#282972}.qph{color:var(--mute);margin-top:-6px}
 .qpr{display:grid;grid-template-columns:72px 1fr 72px;gap:10px;align-items:center;margin:4px 0}
 .qpr button{min-height:64px;font-size:30px;font-weight:800;border-radius:14px;background:#fff;color:var(--acc,#0C8FCD);border:2px solid var(--acc,#0C8FCD);padding:0}
